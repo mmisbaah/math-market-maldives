@@ -113,9 +113,9 @@ def dress_body(p, color, trim=None, apron=None):
         torus(0.2, 0.03, mat('metal', trim, rough=0.3), loc=(0, -0.02, 1.0), scale=(1, 1, 0.6))
         torus(0.465, 0.025, mat('metal', trim, rough=0.3), loc=(0, 0, 0.05))
     if apron:
-        prism([(-0.28, 0), (0.28, 0), (0.24, 0.62), (-0.24, 0.62)], 0.02, mat('cloth', apron), loc=(0, -0.43, 0.12), rot=(90 - 8, 0, 0), bev=0.006)
-        box((0.22, 0.02, 0.14), mat('cloth', '#e8dcc8'), loc=(0, -0.47, 0.42), rot=(-8, 0, 0), bev=0.01)
-
+        # one apron panel following the dress, tied at the waist
+        box((0.5, 0.025, 0.62), mat('cloth', apron), loc=(0, -0.41, 0.4), rot=(-8, 0, 0), bev=0.02)
+        torus(0.36, 0.02, mat('cloth', apron), loc=(0, 0, 0.72), scale=(1, 1, 0.5))
 
 def man_body(p, shirt, lower, coat=None, jacket=None):
     # legs/sarong

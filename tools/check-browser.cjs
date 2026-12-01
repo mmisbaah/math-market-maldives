@@ -39,13 +39,20 @@ async function run(label, opts) {
   const kb = () => [...art.values()].reduce((a, b) => a + b, 0) / 1024;
   const S = (fn, arg) => page.evaluate(fn, arg);
   const setSave = async (save) => {
-    await page.evaluate(([k, v]) => { localStorage.setItem(k, JSON.stringify(v)); }, [KEY, save]);
+    // keep what the session has earned so far (stats, badges, coins), change the rest
+    await page.evaluate(([k, v]) => {
+      let old = {};
+      try { old = JSON.parse(localStorage.getItem(k)) || {}; } catch { /* none yet */ }
+      localStorage.setItem(k, JSON.stringify({ ...old, ...v, stats: old.stats || v.stats }));
+    }, [KEY, save]);
     await page.reload({ waitUntil: 'networkidle' });
   };
-  const loaded = (sel) => S((s) => [...document.querySelectorAll(s)].filter((i) => i.complete && i.naturalWidth > 0).length, sel);
+  const count = (sel) => S((s) => [...document.querySelectorAll(s)].filter((i) => i.complete && i.naturalWidth > 0).length, sel);
+  // images may still be arriving: give them a moment before counting
+  const loaded = async (sel) => { let n = 0; for (let k = 0; k < 15; k++) { n = await count(sel); const all = await S((s) => document.querySelectorAll(s).length, sel); if (n === all && all > 0) break; await page.waitForTimeout(200); } return n; };
   const shot = async (n) => { if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `${label}-${n}.png`) }); };
   const play = async (save) => {
-    await setSave({ language: 'en', soundOff: true, uiTheme: 'sunny', currentShopId: 'fruit', avatarId: 'aminath', equipped: { awning: 'awning_red', sign: null, mascot: 'mascot_parrot', plant: 'plant_flower' }, inventory: ['plant_flower', 'awning_red', 'mascot_parrot'], ...save });
+    await setSave({ language: 'en', soundOff: true, uiTheme: 'sunny', currentShopId: 'fruit', avatarId: 'aminath', equipped: { awning: 'awning_red', sign: null, mascot: 'mascot_parrot', plant: 'plant_flower' }, inventory: ['plant_flower', 'awning_red', 'mascot_parrot'], completing: false, basketIds: [], userAnswer: '', hintLevel: 0, ...save });
     await page.getByRole('button', { name: /Resume your order|Open my market stall/ }).click();
     await page.waitForTimeout(500);
   };
@@ -53,11 +60,8 @@ async function run(label, opts) {
   const answerBox = () => S(() => document.querySelector('.game-keypad .font-mono')?.textContent.trim());
   const check_ = async () => { await page.getByRole('button', { name: /Check answer/ }).click(); await page.waitForTimeout(400); };
 
-  // 1. first load: home screen
+  // 1. first load: home screen, in a fresh context (empty cache and storage)
   await page.goto(URL, { waitUntil: 'networkidle' });
-  await page.evaluate(() => localStorage.clear());
-  art.clear();
-  await page.reload({ waitUntil: 'networkidle' });
   await page.waitForTimeout(600);
   check(`${label}: first load downloads under ${FIRST_LOAD_KB} KB of art`, kb() < FIRST_LOAD_KB, `${kb().toFixed(0)} KB in ${art.size} files`);
   check(`${label}: home shows the rendered island`, await loaded('.home-island') === 1);
@@ -117,15 +121,14 @@ async function run(label, opts) {
   const needle = await S(() => document.querySelector('.scale-needle')?.style.transform);
   const items = await S(() => document.querySelectorAll('.scale-item').length);
   check(`${label}: the scale needle swings to 3 kg`, needle === 'rotate(90deg)' && items === 3, `${needle}, ${items} on the pan`);
-  check(`${label}: scale art loaded`, await loaded('.scale-stage img') === 2);
+  check(`${label}: scale art loaded`, await loaded('.scale-stage > img') === 2);
   await shot('scale');
 
   // 6. fruit slices
   await play({ track: 'manager', level: 5, customerIndex: 0, storyStep: 'payment' });
   const slices = await S(() => document.querySelectorAll('.slice-stage .slice').length);
   await page.getByRole('button', { name: /Share the \d+ units/ }).click();
-  const sr = page.locator('.slice-stage .sr-only button');
-  await sr.first().click({ force: true });
+  await S(() => document.querySelector('.slice-stage .sr-only button').click());
   await page.waitForTimeout(300);
   const chosen = await S(() => document.querySelectorAll('.slice.is-chosen').length);
   // a tap on the board picks a slice by its angle

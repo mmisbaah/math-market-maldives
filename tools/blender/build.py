@@ -199,8 +199,9 @@ def job_scale(args):
             props.scale_body(ITEMS['scaleMaxKg'])
         else:
             props.scale_needle()
-        rig(elev=8, azim=0, frame=frame, shadow=0.5 if part == 'body' else 0)
+        rig(elev=8, azim=0, frame=frame, shadow=0)
         if part == 'body':
+            bpy.context.view_layer.update()  # the new camera's matrix, before projecting through it
             pivot, pan = props.projected([props.DIAL + Vector((0, -0.06, 0)), (0, 0, 1.8)])
             meta = {'pivot': pivot, 'pan': pan, 'degPerKg': props.DEG_PER_KG, 'maxKg': ITEMS['scaleMaxKg']}
         p = out('scale', f'{part}.png')

@@ -211,7 +211,7 @@ def backdrops():
 def home():
     im = raw('home', 'island.png')
     for w in (800, 1600):
-        save(shrink(im, (w, w // 2)), f'home/island-{w}.webp', quality=Q_BIG, group='home')
+        save(shrink(im, (w, w // 2)), f'home/island-{w}.webp', quality=72 if w > 1000 else Q_BIG, group='home')
     contact('home', [im], cell=800, cols=1)
 
 

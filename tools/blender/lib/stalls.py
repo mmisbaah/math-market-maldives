@@ -243,7 +243,7 @@ def stall_icon(shop):
     roof = mat('stripes', accent, other='#f6efe2', axis='x', count=3.5, cloth=True)
     box((1.9, 0.9, 0.06), roof, loc=(0, 0.05, 1.55), rot=(-18, 0, 0), bev=0.02)
     signature = {'fruit': 'kurumba', 'bakery': 'cupcake', 'garden': 'mirus', 'toy': 'dhoni', 'ocean': 'compass', 'fish': 'reeffish'}[shop['id']]
-    group_from(P.PRODUCTS[signature], 1.05, loc=(0, -0.12, 0.78), rot=-10)
+    group_from(P.PRODUCTS[signature], 1.7, loc=(0.1, -0.75, 0.0), rot=-10)
 
 
 def track_icon(tid):

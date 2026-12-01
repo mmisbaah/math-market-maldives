@@ -1,5 +1,5 @@
 {
- "version": "bc1dadf4fb",
+ "version": "97bbcc073a",
  "products": [
   "kurumba",
   "papaya",
@@ -74,28 +74,96 @@
   "plant",
   "mascot"
  ],
- "backdrops": [],
- "home": false,
- "characters": [],
+ "backdrops": [
+  "sunny",
+  "sunset",
+  "lagoon",
+  "night",
+  "jungle"
+ ],
+ "home": true,
+ "characters": [
+  "aminath",
+  "moosa",
+  "ibrahim",
+  "mariyam",
+  "hawwa",
+  "hassan"
+ ],
  "expressions": [
   "neutral",
   "happy",
   "thinking"
  ],
- "coins": [],
- "notes": [],
- "scale": null,
+ "coins": [
+  "c25l",
+  "c50l",
+  "c1",
+  "c2"
+ ],
+ "notes": [
+  "n5",
+  "n10",
+  "n20",
+  "n50",
+  "n100",
+  "n500",
+  "n1000"
+ ],
+ "scale": {
+  "pivot": [
+   0.5,
+   0.4495
+  ],
+  "pan": [
+   0.5,
+   0.2143
+  ],
+  "degPerKg": 30.0,
+  "maxKg": 10
+ },
  "slices": {
-  "watermelon": [],
-  "papaya": []
+  "watermelon": [
+   2,
+   3,
+   4,
+   5,
+   8
+  ],
+  "papaya": [
+   2,
+   3,
+   4,
+   5,
+   8
+  ]
  },
- "tray": false,
- "basketStates": 0,
+ "tray": true,
+ "basketStates": 5,
  "effects": {
-  "coins": 0,
-  "dhoni": 0
+  "coins": 10,
+  "dhoni": 8
  },
- "badges": [],
+ "badges": [
+  "explorer-1",
+  "explorer-2",
+  "explorer-3",
+  "explorer-4",
+  "explorer-5",
+  "explorer-6",
+  "manager-1",
+  "manager-2",
+  "manager-3",
+  "manager-4",
+  "manager-5",
+  "manager-6",
+  "planner-1",
+  "planner-2",
+  "planner-3",
+  "planner-4",
+  "planner-5",
+  "planner-6"
+ ],
  "tiers": [
   "bronze",
   "silver",

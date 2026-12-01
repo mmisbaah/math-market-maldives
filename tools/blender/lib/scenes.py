@@ -154,6 +154,9 @@ def dhoni_boat(loc=(0, 0, 0), rot=0, scale=1.0):
 def backdrop(theme_id, shape):
     th = THEMES[theme_id]
     s = bpy.context.scene
+    # Standard, not AgX: the sky card is pure emission, and AgX washes it grey.
+    s.view_settings.view_transform = 'Standard'
+    s.view_settings.look = 'None'
     s.world.node_tree.nodes['Background'].inputs['Color'].default_value = core.hexrgb(th['sky'][1])
     s.world.node_tree.nodes['Background'].inputs['Strength'].default_value = 0.6 * th['light']
     _sky(*th['sky'], stars=th.get('stars', False), sun=th['sun'])

@@ -223,3 +223,17 @@ body:has(.game-backdrop) { background-image: none !important; }
 @media (prefers-reduced-motion: reduce) {
   .customer-portrait, .scale-needle, .scale-item, .slice-stage > img, .coin-burst, .dhoni-sail { animation: none !important; transition: none !important; }
 }
+
+/* Panels scroll rather than squash their contents: without this the flex
+   column shrinks the stall scene (and anything else that clips) to a sliver
+   on a short phone screen. */
+.game-panel > * { flex-shrink: 0; }
+.customer-portrait { overflow: hidden; }
+.story-scene .stall-keeper .art-pic { width: 88px !important; height: 88px !important; }
+@media (max-width: 640px) {
+  .customer-portrait { width: 76px; height: 76px; }
+  .customer-portrait .art-pic { width: 76px !important; height: 76px !important; }
+  .story-scene .stall-view.is-compact .stall-stack { width: 200px; }
+  .story-scene .stall-keeper .art-pic { width: 72px !important; height: 72px !important; }
+  .manip-panel { padding: 0.4rem 0.5rem; }
+}
