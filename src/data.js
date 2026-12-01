@@ -163,7 +163,7 @@ const SHOPS = {
           products: [
             { id: 'gulha', name: 'Fish Gulha (3pcs)', icon: '🧆', price: 10.00, unit: 'pack' },
             { id: 'masrooshi', name: 'Masrooshi', icon: '🫓', price: 12.00, unit: 'each' },
-            { id: 'bajiya', name: 'Fish Bajiya', icon: '📐', price: 8.00, unit: 'each' },
+            { id: 'bajiya', name: 'Fish Bajiya', icon: '🥟', price: 8.00, unit: 'each' },
             { id: 'roshi', name: 'Fresh Roshi (5pcs)', icon: '🥞', price: 15.00, unit: 'pack' },
             { id: 'bondibaiy', name: 'Saagu Bondibaiy', icon: '🥣', price: 20.00, unit: 'cup' },
             { id: 'cupcake', name: 'Coconut Cupcake', icon: '🧁', price: 15.00, unit: 'each' },
@@ -217,20 +217,20 @@ const SHOPS = {
             { id: 'hat', name: 'Fisherman Sun Hat', icon: '🧢', price: 35.00, unit: 'hat' },
           ]
         },
-        space: {
-          id: 'space',
-          name: 'Space Depot & Tech',
-          subtitle: 'Cosmic rations & tech gear for visiting research crews',
-          icon: 'fa-rocket',
-          bgColor: 'bg-indigo-700',
-          bannerBg: 'bg-gradient-to-r from-indigo-600 to-violet-800',
+        fish: {
+          id: 'fish',
+          name: 'Masveringe Fish Market',
+          subtitle: 'Fresh tuna cuts, reef fish, valhoamas & the morning catch',
+          icon: 'fa-fish',
+          bgColor: 'bg-sky-700',
+          bannerBg: 'bg-gradient-to-r from-sky-600 to-cyan-800',
           products: [
-            { id: 'astrosnack', name: 'Astro Ration', icon: '🪐', price: 30.00, unit: 'pouch' },
-            { id: 'oxygen', name: 'Oxygen Pod', icon: '🫧', price: 80.00, unit: 'cell' },
-            { id: 'battery', name: 'Solar Cell Unit', icon: '🔋', price: 120.00, unit: 'unit' },
-            { id: 'crystal', name: 'Energy Crystal', icon: '💎', price: 200.00, unit: 'gem' },
-            { id: 'spacejuice', name: 'Astro Coconut Water', icon: '🧃', price: 25.00, unit: 'can' },
-            { id: 'robotkit', name: 'Droid Sensor Parts', icon: '🤖', price: 150.00, unit: 'set' },
+            { id: 'tunaloin', name: 'Tuna Loin Cut', icon: '🍣', price: 60.00, unit: 'kg' },
+            { id: 'reeffish', name: 'Reef Fish', icon: '🐠', price: 45.00, unit: 'fish' },
+            { id: 'valhoamas', name: 'Valhoamas (Smoked Tuna)', icon: '🐟', price: 35.00, unit: 'pack' },
+            { id: 'lobster', name: 'Spiny Lobster', icon: '🦞', price: 150.00, unit: 'each' },
+            { id: 'icebox', name: 'Ice Box', icon: '🧊', price: 90.00, unit: 'box' },
+            { id: 'rod', name: 'Fishing Rod', icon: '🎣', price: 70.00, unit: 'rod' },
           ]
         }
       };

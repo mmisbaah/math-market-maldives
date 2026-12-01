@@ -2,3 +2,6 @@ node_modules/
 dist/
 .npm-cache/
 .npm-logs/
+tools/blender/out/
+tools/blender/cache/
+__pycache__/

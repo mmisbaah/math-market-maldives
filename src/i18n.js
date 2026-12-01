@@ -52,7 +52,7 @@ const words = {
 const shopNames = {
   fruit: ['Island Produce Stall', 'Puesto de frutas de la isla'], bakery: ['Island Bakery & Hedhikaa', 'Panadería y hedhikaa'],
   garden: ['Island Agriculture & Seeds', 'Cultivos y semillas'], toy: ['Island Crafts & Toys', 'Artesanías y juguetes'],
-  ocean: ['Ocean & Fishery Supply', 'Pesca y suministros marinos'], space: ['Space Depot & Tech', 'Depósito espacial']
+  ocean: ['Ocean & Fishery Supply', 'Pesca y suministros marinos'], fish: ['Masveringe Fish Market', 'Mercado de pescado Masveringe']
 };
 const shopDescriptionsEs = {
   fruit: 'Frutas, cocos y productos frescos de Maldivas',
@@ -60,7 +60,7 @@ const shopDescriptionsEs = {
   garden: 'Plantas de invernadero, chiles y semillas',
   toy: 'Dhonis artesanales, juegos y rompecabezas',
   ocean: 'Equipo de pesca y artículos del océano',
-  space: 'Alimentos y tecnología para exploradores espaciales'
+  fish: 'Cortes de atún, pescado de arrecife y valhoamas del día'
 };
 const productNames = {
   kurumba: 'Coco kurumba', papaya: 'Papaya falho', mango: 'Mango anbu', lime: 'Lima limbo', watermelon: 'Sandía karakah', curryleaves: 'Hojas de curry',
@@ -68,7 +68,7 @@ const productNames = {
   mirus: 'Planta de chile mirus', papayaseed: 'Semillas de papaya', can: 'Regadera', pot: 'Maceta de barro', fertilizer: 'Abono isleño', sapling: 'Palmera joven',
   dhoni: 'Dhoni de madera', blocks: 'Bloques de cáscara de coco', puzzle: 'Rompecabezas de arrecife', top: 'Peonza', bear: 'Tortuga de peluche', shellcraft: 'Artesanía de caracolas',
   roanu: 'Cuerda de fibra roanu', tuna: 'Atún listado', yellowfin: 'Trozo de atún aleta amarilla', reel: 'Carrete de pesca', compass: 'Brújula de latón', hat: 'Sombrero de pescador',
-  astrosnack: 'Ración espacial', oxygen: 'Cápsula de oxígeno', battery: 'Célula solar', crystal: 'Cristal de energía', spacejuice: 'Agua de coco espacial', robotkit: 'Piezas de sensor robótico'
+  tunaloin: 'Lomo de atún', reeffish: 'Pescado de arrecife', valhoamas: 'Valhoamas (atún ahumado)', lobster: 'Langosta espinosa', icebox: 'Nevera de hielo', rod: 'Caña de pescar'
 };
 const themes = { sunny: 'Playa soleada', sunset: 'Atardecer del atolón', lagoon: 'Laguna azul', night: 'Mercado nocturno', jungle: 'Palmeras verdes' };
 const upgradeNames = { awning_red: 'Toldo tradicional a rayas', awning_mint: 'Toldo tropical verde', sign_gold: 'Letrero brillante', mascot_parrot: 'Mascota loro', plant_flower: 'Macetas de hibisco', lamp_festive: 'Faroles de festival' };

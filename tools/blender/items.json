@@ -1,0 +1,688 @@
+{
+ "products": [
+  {
+   "id": "kurumba",
+   "shop": "fruit",
+   "name": "Kurumba (Coconut)",
+   "emoji": "🥥",
+   "unit": "each"
+  },
+  {
+   "id": "papaya",
+   "shop": "fruit",
+   "name": "Papaya (Falho)",
+   "emoji": "🥭",
+   "unit": "kg"
+  },
+  {
+   "id": "mango",
+   "shop": "fruit",
+   "name": "Local Mango (Anbu)",
+   "emoji": "🥭",
+   "unit": "each"
+  },
+  {
+   "id": "lime",
+   "shop": "fruit",
+   "name": "Lime (Limbo)",
+   "emoji": "🍋",
+   "unit": "pack"
+  },
+  {
+   "id": "watermelon",
+   "shop": "fruit",
+   "name": "Watermelon (Karakah)",
+   "emoji": "🍉",
+   "unit": "each"
+  },
+  {
+   "id": "curryleaves",
+   "shop": "fruit",
+   "name": "Curry Leaves (Hikandhi)",
+   "emoji": "🌿",
+   "unit": "bunch"
+  },
+  {
+   "id": "gulha",
+   "shop": "bakery",
+   "name": "Fish Gulha (3pcs)",
+   "emoji": "🧆",
+   "unit": "pack"
+  },
+  {
+   "id": "masrooshi",
+   "shop": "bakery",
+   "name": "Masrooshi",
+   "emoji": "🫓",
+   "unit": "each"
+  },
+  {
+   "id": "bajiya",
+   "shop": "bakery",
+   "name": "Fish Bajiya",
+   "emoji": "🥟",
+   "unit": "each"
+  },
+  {
+   "id": "roshi",
+   "shop": "bakery",
+   "name": "Fresh Roshi (5pcs)",
+   "emoji": "🥞",
+   "unit": "pack"
+  },
+  {
+   "id": "bondibaiy",
+   "shop": "bakery",
+   "name": "Saagu Bondibaiy",
+   "emoji": "🥣",
+   "unit": "cup"
+  },
+  {
+   "id": "cupcake",
+   "shop": "bakery",
+   "name": "Coconut Cupcake",
+   "emoji": "🧁",
+   "unit": "each"
+  },
+  {
+   "id": "mirus",
+   "shop": "garden",
+   "name": "Githeyo Mirus Plant",
+   "emoji": "🌶️",
+   "unit": "pot"
+  },
+  {
+   "id": "papayaseed",
+   "shop": "garden",
+   "name": "Papaya Seeds",
+   "emoji": "🌻",
+   "unit": "packet"
+  },
+  {
+   "id": "can",
+   "shop": "garden",
+   "name": "Watering Can",
+   "emoji": "🪴",
+   "unit": "each"
+  },
+  {
+   "id": "pot",
+   "shop": "garden",
+   "name": "Clay Pot",
+   "emoji": "🏺",
+   "unit": "each"
+  },
+  {
+   "id": "fertilizer",
+   "shop": "garden",
+   "name": "Island Fertilizer",
+   "emoji": "🧪",
+   "unit": "bag"
+  },
+  {
+   "id": "sapling",
+   "shop": "garden",
+   "name": "Coconut Sapling",
+   "emoji": "🌴",
+   "unit": "tree"
+  },
+  {
+   "id": "dhoni",
+   "shop": "toy",
+   "name": "Wooden Dhoni Craft",
+   "emoji": "⛵",
+   "unit": "toy"
+  },
+  {
+   "id": "blocks",
+   "shop": "toy",
+   "name": "Coconut Shell Blocks",
+   "emoji": "🧱",
+   "unit": "set"
+  },
+  {
+   "id": "puzzle",
+   "shop": "toy",
+   "name": "Coral Reef Puzzle",
+   "emoji": "🧩",
+   "unit": "game"
+  },
+  {
+   "id": "top",
+   "shop": "toy",
+   "name": "Spinning Top",
+   "emoji": "🪀",
+   "unit": "each"
+  },
+  {
+   "id": "bear",
+   "shop": "toy",
+   "name": "Plush Turtle Toy",
+   "emoji": "🐢",
+   "unit": "toy"
+  },
+  {
+   "id": "shellcraft",
+   "shop": "toy",
+   "name": "Cowrie Shell Craft",
+   "emoji": "🐚",
+   "unit": "each"
+  },
+  {
+   "id": "roanu",
+   "shop": "ocean",
+   "name": "Coir Rope (Roanu)",
+   "emoji": "🪢",
+   "unit": "bundle"
+  },
+  {
+   "id": "tuna",
+   "shop": "ocean",
+   "name": "Skipjack Tuna (Kalhubila)",
+   "emoji": "🐟",
+   "unit": "fish"
+  },
+  {
+   "id": "yellowfin",
+   "shop": "ocean",
+   "name": "Yellowfin Chunk",
+   "emoji": "🐠",
+   "unit": "kg"
+  },
+  {
+   "id": "reel",
+   "shop": "ocean",
+   "name": "Fishing Line Reel",
+   "emoji": "🎣",
+   "unit": "tool"
+  },
+  {
+   "id": "compass",
+   "shop": "ocean",
+   "name": "Brass Compass",
+   "emoji": "🧭",
+   "unit": "tool"
+  },
+  {
+   "id": "hat",
+   "shop": "ocean",
+   "name": "Fisherman Sun Hat",
+   "emoji": "🧢",
+   "unit": "hat"
+  },
+  {
+   "id": "tunaloin",
+   "shop": "fish",
+   "name": "Tuna Loin Cut",
+   "emoji": "🍣",
+   "unit": "kg"
+  },
+  {
+   "id": "reeffish",
+   "shop": "fish",
+   "name": "Reef Fish",
+   "emoji": "🐠",
+   "unit": "fish"
+  },
+  {
+   "id": "valhoamas",
+   "shop": "fish",
+   "name": "Valhoamas (Smoked Tuna)",
+   "emoji": "🐟",
+   "unit": "pack"
+  },
+  {
+   "id": "lobster",
+   "shop": "fish",
+   "name": "Spiny Lobster",
+   "emoji": "🦞",
+   "unit": "each"
+  },
+  {
+   "id": "icebox",
+   "shop": "fish",
+   "name": "Ice Box",
+   "emoji": "🧊",
+   "unit": "box"
+  },
+  {
+   "id": "rod",
+   "shop": "fish",
+   "name": "Fishing Rod",
+   "emoji": "🎣",
+   "unit": "rod"
+  }
+ ],
+ "shops": [
+  {
+   "id": "fruit",
+   "name": "Island Produce Stall",
+   "products": [
+    "kurumba",
+    "papaya",
+    "mango",
+    "lime",
+    "watermelon",
+    "curryleaves"
+   ]
+  },
+  {
+   "id": "bakery",
+   "name": "Island Bakery & Hedhikaa",
+   "products": [
+    "gulha",
+    "masrooshi",
+    "bajiya",
+    "roshi",
+    "bondibaiy",
+    "cupcake"
+   ]
+  },
+  {
+   "id": "garden",
+   "name": "Island Agriculture & Seeds",
+   "products": [
+    "mirus",
+    "papayaseed",
+    "can",
+    "pot",
+    "fertilizer",
+    "sapling"
+   ]
+  },
+  {
+   "id": "toy",
+   "name": "Island Crafts & Toys",
+   "products": [
+    "dhoni",
+    "blocks",
+    "puzzle",
+    "top",
+    "bear",
+    "shellcraft"
+   ]
+  },
+  {
+   "id": "ocean",
+   "name": "Ocean & Fishery Supply",
+   "products": [
+    "roanu",
+    "tuna",
+    "yellowfin",
+    "reel",
+    "compass",
+    "hat"
+   ]
+  },
+  {
+   "id": "fish",
+   "name": "Masveringe Fish Market",
+   "products": [
+    "tunaloin",
+    "reeffish",
+    "valhoamas",
+    "lobster",
+    "icebox",
+    "rod"
+   ]
+  }
+ ],
+ "tracks": [
+  {
+   "id": "explorer",
+   "name": "Market Explorer"
+  },
+  {
+   "id": "manager",
+   "name": "Shop Manager"
+  },
+  {
+   "id": "planner",
+   "name": "Market Planner"
+  }
+ ],
+ "themes": [
+  {
+   "id": "sunny",
+   "name": "Sunny Beach"
+  },
+  {
+   "id": "sunset",
+   "name": "Atoll Sunset"
+  },
+  {
+   "id": "lagoon",
+   "name": "Lagoon Blue"
+  },
+  {
+   "id": "night",
+   "name": "Night Market"
+  },
+  {
+   "id": "jungle",
+   "name": "Lush Palms"
+  }
+ ],
+ "characters": [
+  {
+   "id": "aminath",
+   "name": "Aminath",
+   "title": "Young Atoll Apprentice"
+  },
+  {
+   "id": "moosa",
+   "name": "Moosa",
+   "title": "Island Produce Expert"
+  },
+  {
+   "id": "ibrahim",
+   "name": "Captain Ibrahim",
+   "title": "Harbor Captain"
+  },
+  {
+   "id": "mariyam",
+   "name": "Mariyam",
+   "title": "Head Baker"
+  },
+  {
+   "id": "hawwa",
+   "name": "Hawwa",
+   "title": "Math Guide Teacher"
+  },
+  {
+   "id": "hassan",
+   "name": "Dr. Hassan",
+   "title": "Atoll Research Scientist"
+  }
+ ],
+ "expressions": [
+  "neutral",
+  "happy",
+  "thinking"
+ ],
+ "upgrades": [
+  {
+   "id": "awning_red",
+   "type": "awning",
+   "name": "Traditional Striped Canopy"
+  },
+  {
+   "id": "awning_mint",
+   "type": "awning",
+   "name": "Tropical Mint Canopy"
+  },
+  {
+   "id": "sign_gold",
+   "type": "sign",
+   "name": "Sparkling Maldivian Sign"
+  },
+  {
+   "id": "mascot_parrot",
+   "type": "mascot",
+   "name": "Kavaiyya Mascot Parrot"
+  },
+  {
+   "id": "plant_flower",
+   "type": "plant",
+   "name": "Hibiscus Flower Boxes"
+  },
+  {
+   "id": "lamp_festive",
+   "type": "decor",
+   "name": "Atoll Festival Lanterns"
+  }
+ ],
+ "money": {
+  "coins": [
+   {
+    "id": "c25l",
+    "value": 0.25,
+    "label": "25",
+    "unit": "L",
+    "color": "#c9a24a"
+   },
+   {
+    "id": "c50l",
+    "value": 0.5,
+    "label": "50",
+    "unit": "L",
+    "color": "#d4ad52"
+   },
+   {
+    "id": "c1",
+    "value": 1,
+    "label": "1",
+    "unit": "Rf",
+    "color": "#c7ccd2"
+   },
+   {
+    "id": "c2",
+    "value": 2,
+    "label": "2",
+    "unit": "Rf",
+    "color": "#d8b04c"
+   }
+  ],
+  "notes": [
+   {
+    "id": "n5",
+    "value": 5,
+    "color": "#e8893a"
+   },
+   {
+    "id": "n10",
+    "value": 10,
+    "color": "#c8513f"
+   },
+   {
+    "id": "n20",
+    "value": 20,
+    "color": "#c64f8f"
+   },
+   {
+    "id": "n50",
+    "value": 50,
+    "color": "#3f73c4"
+   },
+   {
+    "id": "n100",
+    "value": 100,
+    "color": "#3d9a58"
+   },
+   {
+    "id": "n500",
+    "value": 500,
+    "color": "#d9a43a"
+   },
+   {
+    "id": "n1000",
+    "value": 1000,
+    "color": "#2a9c9c"
+   }
+  ]
+ },
+ "fractions": {
+  "fruits": [
+   "watermelon",
+   "papaya"
+  ],
+  "denominators": [
+   2,
+   3,
+   4,
+   5,
+   8
+  ]
+ },
+ "scaleMaxKg": 10,
+ "basketStates": 5,
+ "badges": [
+  {
+   "id": "explorer-1",
+   "track": "explorer",
+   "level": 1,
+   "skill": "KS1 Strand 1: Count & Match Quantities",
+   "badge": "KS1 Master Counter 🌟",
+   "symbol": "123"
+  },
+  {
+   "id": "explorer-2",
+   "track": "explorer",
+   "level": 2,
+   "skill": "KS1 Strand 1: Compare & Count On",
+   "badge": "KS1 Shelf Stacker 📦",
+   "symbol": "+1"
+  },
+  {
+   "id": "explorer-3",
+   "track": "explorer",
+   "level": 3,
+   "skill": "KS1 Strand 1: Addition within 20",
+   "badge": "KS1 Addition Ace ➕",
+   "symbol": "+"
+  },
+  {
+   "id": "explorer-4",
+   "track": "explorer",
+   "level": 4,
+   "skill": "KS1 Strand 2: MVR Currency & Subtraction",
+   "badge": "KS1 Change Maker 🪙",
+   "symbol": "−"
+  },
+  {
+   "id": "explorer-5",
+   "track": "explorer",
+   "level": 5,
+   "skill": "KS1 Strand 2: Whole Number MVR Budgeting",
+   "badge": "KS1 Smart Saver 💰",
+   "symbol": "Rf"
+  },
+  {
+   "id": "explorer-6",
+   "track": "explorer",
+   "level": 6,
+   "skill": "KS1 Strand 1 & 2: Combined Operations",
+   "badge": "KS1 Island Festival Star 🎪",
+   "symbol": "+−"
+  },
+  {
+   "id": "manager-1",
+   "track": "manager",
+   "level": 1,
+   "skill": "KS2 Strand 1: Adding Whole MVR Prices",
+   "badge": "KS2 Price Calculator 🏷",
+   "symbol": "++"
+  },
+  {
+   "id": "manager-2",
+   "track": "manager",
+   "level": 2,
+   "skill": "KS2 Strand 1: Multiplication & Equal Groups",
+   "badge": "KS2 Equal Groups Expert 📦",
+   "symbol": "×"
+  },
+  {
+   "id": "manager-3",
+   "track": "manager",
+   "level": 3,
+   "skill": "KS2 Strand 1: Division & Fair Sharing",
+   "badge": "KS2 Division Master ➗",
+   "symbol": "÷"
+  },
+  {
+   "id": "manager-4",
+   "track": "manager",
+   "level": 4,
+   "skill": "KS2 Strand 2: MVR Exact Change",
+   "badge": "KS2 Cashier Pro 💵",
+   "symbol": "⇄"
+  },
+  {
+   "id": "manager-5",
+   "track": "manager",
+   "level": 5,
+   "skill": "KS2 Strand 1: Fractions & Parts",
+   "badge": "KS2 Fraction Wizard 🍕",
+   "symbol": "½"
+  },
+  {
+   "id": "manager-6",
+   "track": "manager",
+   "level": 6,
+   "skill": "KS2 Strand 1 & 2: Multistep Order Solving",
+   "badge": "KS2 Festival Manager 👑",
+   "symbol": "1+2"
+  },
+  {
+   "id": "planner-1",
+   "track": "planner",
+   "level": 1,
+   "skill": "KS2 Upper Strand 1: Decimal Addition",
+   "badge": "KS2 Decimal Specialist 🎯",
+   "symbol": "0.5"
+  },
+  {
+   "id": "planner-2",
+   "track": "planner",
+   "level": 2,
+   "skill": "KS2 Upper Strand 2: Weight & Rates",
+   "badge": "KS2 Quantity Planner ⚖️",
+   "symbol": "kg"
+  },
+  {
+   "id": "planner-3",
+   "track": "planner",
+   "level": 3,
+   "skill": "KS2 Upper Strand 1: Proportional Ratios",
+   "badge": "KS2 Ratio Master 📐",
+   "symbol": "1:2"
+  },
+  {
+   "id": "planner-4",
+   "track": "planner",
+   "level": 4,
+   "skill": "KS2 Upper Strand 1: Percentage Discounts",
+   "badge": "KS2 Discount Strategist 🏷️",
+   "symbol": "%"
+  },
+  {
+   "id": "planner-5",
+   "track": "planner",
+   "level": 5,
+   "skill": "KS2 Upper Strand 2: Capital & Budget Management",
+   "badge": "KS2 Budget Master 📊",
+   "symbol": "Rf−"
+  },
+  {
+   "id": "planner-6",
+   "track": "planner",
+   "level": 6,
+   "skill": "KS2 Upper Strand 1 & 2: Revenue, Costs & Net Profit",
+   "badge": "KS2 Market Tycoon 🏆",
+   "symbol": "↗"
+  }
+ ],
+ "tiers": [
+  "bronze",
+  "silver",
+  "gold"
+ ],
+ "sizes": {
+  "master": 512,
+  "icons": [
+   64,
+   128,
+   256
+  ],
+  "backdrops": {
+   "wide": [
+    1600,
+    900
+   ],
+   "tall": [
+    900,
+    1600
+   ]
+  }
+ }
+}
