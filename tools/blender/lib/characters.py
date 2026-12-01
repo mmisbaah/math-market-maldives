@@ -92,8 +92,9 @@ def arms(p, expr, sleeve, hold=None):
 def scarf_head(p):
     """A headscarf framing the face: the scarf is the head, the face sits in front."""
     sc = mat('cloth', p['scarf'])
-    sphere(HEAD_R * 1.1, sc, loc=(0, 0.03, HEAD_Z + 0.02), segs=48)
-    sphere(HEAD_R * 0.92, mat('skin', p['skin']), loc=(0, -0.09, HEAD_Z - 0.02), scale=(0.88, 0.75, 0.98), segs=48)
+    # the scarf sits further back than the head, so the face shows through an oval opening
+    sphere(HEAD_R * 1.1, sc, loc=(0, 0.11, HEAD_Z + 0.03), scale=(1, 1, 1.04), segs=48)
+    sphere(HEAD_R, mat('skin', p['skin']), loc=(0, 0, HEAD_Z), segs=48)
     # drape over the shoulders
     lathe([(0.0, 0), (0.42, 0.0), (0.5, 0.08), (0.36, 0.3), (0.2, 0.42), (0, 0.45)], sc, segs=48, loc=(0, 0.02, 0.86))
 
@@ -187,7 +188,7 @@ def figure(cid, expr):
               0.03, mat('plastic', '#121418', rough=0.2), loc=(0, -0.2, HEAD_Z + 0.28), rot=(-10, 0, 0), bev=0.01)
         sphere(0.05, mat('metal', '#d9b04a', rough=0.25), loc=(0, -0.38, HEAD_Z + 0.38), scale=(1.3, 0.4, 1), segs=16)
         # neat short beard
-        sphere(0.2, mat('plastic', p['hair'], rough=0.6), loc=(0, -0.24, HEAD_Z - 0.24), scale=(1.1, 0.6, 0.55), segs=24)
+        sphere(0.16, mat('plastic', p['hair'], rough=0.6), loc=(0, -0.22, HEAD_Z - 0.33), scale=(1.15, 0.6, 0.45), segs=24)
     hands = arms(p, expr, sleeve)
     hold = hands[-1]
     prop(p['prop'], tuple(hold))

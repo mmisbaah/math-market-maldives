@@ -26,7 +26,7 @@ ROOF_Z = POST_H
 
 # The locked camera every stall and layer is rendered from.
 STALL_SIZE = (1024, 768)
-STALL_FRAME = (Vector((0.0, 0.0, 1.55)), 5.4, 0.0)
+STALL_FRAME = (Vector((0.0, -0.3, 1.85)), 5.3, 0.0)
 STALL_VIEW = dict(elev=16, azim=-22)
 
 
@@ -84,8 +84,6 @@ def structure(accent='#3f9a5a'):
         x = -W / 2 - 0.25 + (W + 0.5) * k / 25
         made.append(prism([(-0.07, 0), (0.07, 0), (0, -0.22 - rng.uniform(0, 0.08))], 0.03, thatch,
                           loc=(x, -0.9, ROOF_Z + 0.06), rot=(58, 0, rng.uniform(-6, 6)), bev=0.005))
-    # sand under the stall
-    made.append(cyl(2.6, 0.04, mat('soil', '#e8d3a2'), loc=(0, 0.1, -0.02), segs=64, bev=0.01))
     return made
 
 
@@ -155,8 +153,9 @@ def sign_gold():
 
 
 def mascot_parrot():
-    """A bright parrot perched on the front-left post."""
-    x, y, z = -(W / 2 - 0.08), -(D / 2 - 0.08), POST_H + 0.05
+    """A bright parrot on a perch at the front-left corner of the counter."""
+    x, y, z = -(W / 2 - 0.12), -(D / 2 - 0.05), H + 0.32
+    cyl(0.03, 0.32, mat('wood', '#7a5030'), loc=(x, y, H + 0.16), segs=10, bev=0)
     red, green, blue, yellow = mat('glaze', '#d8302e'), mat('glaze', '#3f9a3a'), mat('glaze', '#2f6fc8'), mat('glaze', '#f2c03a')
     cyl(0.1, 0.06, mat('wood', '#7a5030'), loc=(x, y, z), segs=16, bev=0.01)
     body = sphere(0.17, red, loc=(x, y - 0.02, z + 0.25), scale=(0.9, 0.85, 1.3), rot=(10, 0, 0), segs=32)
@@ -227,10 +226,16 @@ def layer(uid):
 # Small stall icons (the stall picker) and track icons
 # ---------------------------------------------------------------------------
 
+# icon colours, chosen apart from each other so the six read differently at a glance
+ICON_ACCENT = {
+    'fruit': '#3fae4a', 'bakery': '#e8962e', 'garden': '#8a6a3a', 'toy': '#d8506a', 'ocean': '#2f6fc8', 'fish': '#1fa8a0',
+}
+
+
 def stall_icon(shop):
-    """A tiny stall: coloured roof and counter, one signature product on top."""
+    """A tiny stall: coloured roof and counter, one big signature product on top."""
     import products as P
-    accent = ACCENT.get(shop['id'], '#3f9a5a')
+    accent = ICON_ACCENT.get(shop['id'], '#3f9a5a')
     box((1.6, 0.8, 0.7), mat('plastic', accent, rough=0.5), loc=(0, 0, 0.35), bev=0.05)
     box((1.7, 0.85, 0.08), mat('wood', '#9a6a3a'), loc=(0, 0, 0.74), bev=0.02)
     for sx in (-1, 1):
@@ -238,7 +243,7 @@ def stall_icon(shop):
     roof = mat('stripes', accent, other='#f6efe2', axis='x', count=3.5, cloth=True)
     box((1.9, 0.9, 0.06), roof, loc=(0, 0.05, 1.55), rot=(-18, 0, 0), bev=0.02)
     signature = {'fruit': 'kurumba', 'bakery': 'cupcake', 'garden': 'mirus', 'toy': 'dhoni', 'ocean': 'compass', 'fish': 'reeffish'}[shop['id']]
-    group_from(P.PRODUCTS[signature], 0.7, loc=(0, -0.05, 0.78), rot=-10)
+    group_from(P.PRODUCTS[signature], 1.05, loc=(0, -0.12, 0.78), rot=-10)
 
 
 def track_icon(tid):

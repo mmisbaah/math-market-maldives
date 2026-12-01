@@ -210,7 +210,8 @@ def lime():
 
 def watermelon():
     """A whole striped watermelon and a fat wedge of red flesh."""
-    m = sphere(0.5, mat('stripes', '#3f7d2c', other='#9cc458', axis='x', count=4.5, rough=0.35), loc=(-0.15, 0.25, 0.45), scale=(1.25, 0.95, 0.9), rot=(0, 0, 25), segs=64)
+    m = sphere(0.5, mat('stripes', '#2c5f22', other='#5e9a3a', axis='y', count=13, rough=0.35), loc=(-0.15, 0.25, 0.45), scale=(1.25, 0.95, 0.9), rot=(0, 0, 25), segs=64)
+    displace(m, 0.015, 0.4)
     # a wedge: a sector of a disc, rind outside, red flesh, black seeds
     R, a0, a1 = 0.62, math.radians(-30), math.radians(30)
     pts = [(0, 0)] + [(R * math.cos(a0 + (a1 - a0) * i / 16), R * math.sin(a0 + (a1 - a0) * i / 16)) for i in range(17)]
@@ -270,10 +271,12 @@ def masrooshi():
     """Masrooshi: a round stuffed flatbread, browned in spots, one cut open."""
     d = mat('dough', '#e8c48a', dark='#a2662a', mottle=7, bump=0.3, grain=26)
     lathe([(0, 0), (0.5, 0), (0.56, 0.05), (0.54, 0.12), (0.45, 0.16), (0.25, 0.18), (0, 0.18)], d, segs=72, loc=(-0.2, 0.15, 0))
-    # a slice in front showing the tuna-and-coconut filling
-    box((0.9, 0.08, 0.16), d, loc=(0.25, -0.45, 0.09), rot=(0, 0, -15), bev=0.05)
-    box((0.86, 0.02, 0.1), mat('flesh', '#d6b07a', grain=70), loc=(0.25, -0.5, 0.09), rot=(0, 0, -15), bev=0.01)
-
+    # two more stacked behind, and one folded open to show the tuna filling
+    for k in range(2):
+        lathe([(0, 0), (0.42, 0), (0.47, 0.05), (0.45, 0.11), (0.38, 0.14), (0, 0.15)], d, segs=72, loc=(0.42, 0.42 - 0.02 * k, 0.15 * k))
+    half = [(0.46 * math.cos(math.pi * i / 24), 0.46 * math.sin(math.pi * i / 24)) for i in range(25)]
+    prism(half, 0.14, d, loc=(0.35, -0.42, 0.07), rot=(0, 0, 200), bev=0.05)
+    prism([(x * 0.85, y * 0.85) for x, y in half], 0.145, mat('flesh', '#c9a06a', grain=60), loc=(0.35, -0.44, 0.07), rot=(0, 0, 200), bev=0.01)
 
 def bajiya():
     """Fish bajiya: crisp triangular pastries, crimped at the seams."""
@@ -407,9 +410,10 @@ def pot():
 def fertilizer():
     """A sack of island fertiliser, tied at the neck, a leaf printed on it."""
     s = lathe([(0, 0), (0.38, 0), (0.44, 0.15), (0.42, 0.6), (0.3, 0.78), (0.12, 0.84), (0.14, 0.95), (0.05, 1.0), (0, 1.0)],
-              mat('cloth', '#d8c08a'), segs=48, wobble=lambda a, z: 1 + 0.04 * math.cos(2 * a) + 0.02 * math.sin(5 * a))
-    s.scale = (1, 0.72, 1)
-    torus(0.13, 0.025, mat('straw', '#8a6a3a', scale=40), loc=(0, 0, 0.84), scale=(1, 0.72, 1))
+              mat('straw', '#b8955a', scale=40), segs=48, wobble=lambda a, z: 1 + 0.04 * math.cos(2 * a) + 0.02 * math.sin(5 * a))
+    s.scale = (1.15, 0.72, 0.85)
+    cyl(0.44, 0.16, mat('cloth', '#3f8a35'), loc=(0, 0, 0.36), segs=48, bev=0.02).scale = (1.17, 0.74, 1)
+    torus(0.13, 0.025, mat('straw', '#8a6a3a', scale=40), loc=(0, 0, 0.71), scale=(1.15, 0.72, 0.85))
     prism([(0, 0), (0.1, 0.1), (0.28, 0.12), (0.4, 0), (0.28, -0.12), (0.1, -0.1)], 0.01, mat('leaf', '#3d8a34'), loc=(-0.14, -0.31, 0.42), rot=(90, 30, 0), bev=0.003)
     rng = seeded('fert')
     for i in range(10):
@@ -548,12 +552,12 @@ def tuna():
 def yellowfin():
     """A yellowfin chunk: a block of deep red loin with a strip of skin."""
     banana_leaf(1.4, 0.95)
-    o = box((0.8, 0.5, 0.4), mat('flesh', '#b8262e', grain=24), loc=(0, 0, 0.22), rot=(0, 0, 12), bev=0.07)
-    box((0.82, 0.08, 0.42), mat('plastic', '#33415c', rough=0.25), loc=(0.02, 0.27, 0.22), rot=(0, 0, 12), bev=0.04)
-    # pale connective lines across the cut face
-    for k in range(3):
-        box((0.02, 0.5, 0.36), mat('flesh', '#e78a86'), loc=(-0.25 + 0.22 * k, -0.02, 0.24), rot=(0, 0, 12 + 8 * k), bev=0.008)
-
+    o = box((0.8, 0.5, 0.36), mat('flesh', '#a8202a', grain=18), loc=(0, 0, 0.2), rot=(0, 0, 12), bev=0.12)
+    subsurf(o, 2)
+    displace(o, 0.04, 0.3)
+    # the pale bands of the muscle across the cut face
+    for k in range(4):
+        tube([(-0.32 + 0.2 * k, -0.27, 0.06), (-0.28 + 0.2 * k, -0.27, 0.22), (-0.34 + 0.2 * k, -0.25, 0.36)], 0.012, mat('flesh', '#d86a6a'))
 
 def reel():
     """A fishing line reel: spool of blue line, handle and foot."""

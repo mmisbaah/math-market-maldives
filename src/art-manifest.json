@@ -1,0 +1,104 @@
+{
+ "version": "bc1dadf4fb",
+ "products": [
+  "kurumba",
+  "papaya",
+  "mango",
+  "lime",
+  "watermelon",
+  "curryleaves",
+  "gulha",
+  "masrooshi",
+  "bajiya",
+  "roshi",
+  "bondibaiy",
+  "cupcake",
+  "mirus",
+  "papayaseed",
+  "can",
+  "pot",
+  "fertilizer",
+  "sapling",
+  "dhoni",
+  "blocks",
+  "puzzle",
+  "top",
+  "bear",
+  "shellcraft",
+  "roanu",
+  "tuna",
+  "yellowfin",
+  "reel",
+  "compass",
+  "hat",
+  "tunaloin",
+  "reeffish",
+  "valhoamas",
+  "lobster",
+  "icebox",
+  "rod"
+ ],
+ "stallIcons": [
+  "fruit",
+  "bakery",
+  "garden",
+  "toy",
+  "ocean",
+  "fish"
+ ],
+ "trackIcons": [
+  "explorer",
+  "manager",
+  "planner"
+ ],
+ "stalls": [
+  "fruit",
+  "bakery",
+  "garden",
+  "toy",
+  "ocean",
+  "fish"
+ ],
+ "layers": [
+  "awning_red",
+  "awning_mint",
+  "sign_gold",
+  "mascot_parrot",
+  "plant_flower",
+  "lamp_festive"
+ ],
+ "layerOrder": [
+  "awning",
+  "sign",
+  "decor",
+  "plant",
+  "mascot"
+ ],
+ "backdrops": [],
+ "home": false,
+ "characters": [],
+ "expressions": [
+  "neutral",
+  "happy",
+  "thinking"
+ ],
+ "coins": [],
+ "notes": [],
+ "scale": null,
+ "slices": {
+  "watermelon": [],
+  "papaya": []
+ },
+ "tray": false,
+ "basketStates": 0,
+ "effects": {
+  "coins": 0,
+  "dhoni": 0
+ },
+ "badges": [],
+ "tiers": [
+  "bronze",
+  "silver",
+  "gold"
+ ]
+}

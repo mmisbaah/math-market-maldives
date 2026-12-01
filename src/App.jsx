@@ -4,7 +4,13 @@ import { UI_THEMES, SHOPS, AVATARS, CUSTOMERS, SHOP_UPGRADES } from './data';
 import { playSound, setMuted } from './audio';
 import { generateUniqueMission } from './missions';
 import HomeSetup from './HomeSetup';
-import { t, localShop, localTheme, localProduct, localUpgrade, localMission, localCustomerStory, localCustomerName, localSkill } from './i18n';
+import { t, localShop, localTheme, localProduct, localUpgrade, localMission, localCustomerStory, localCustomerName, localSkill, LANGUAGES, langDir } from './i18n';
+import { ART, backdropUrl, basketUrl, badgeTier } from './art';
+import Art from './components/Art';
+import StallView from './components/Stall';
+import { CoinBurst, DhoniSail } from './components/Effects';
+import { CashDrawer, MarketScale, SliceBoard, ShareTrays } from './components/Manipulatives';
+import { basketState } from './manipulatives';
 function MainApp() {
         const saved = useMemo(() => {
           try { return JSON.parse(localStorage.getItem('math-market-progress-v1')) || {}; }
@@ -12,7 +18,7 @@ function MainApp() {
         }, []);
         // App modes: 'home', 'story', 'challenge', 'decorator', 'dashboard'
         const [mode, setMode] = useState('home');
-        const [language, setLanguage] = useState(['en', 'es'].includes(saved.language) ? saved.language : 'en');
+        const [language, setLanguage] = useState(['en', 'es', 'dv'].includes(saved.language) ? saved.language : 'en');
         const [soundOff, setSoundOff] = useState(Boolean(saved.soundOff));
         const tr = key => t(language, key);
         const [uiTheme, setUiTheme] = useState(UI_THEMES[saved.uiTheme] ? saved.uiTheme : 'sunny');
@@ -32,13 +38,17 @@ function MainApp() {
         useEffect(() => {
           document.body.className = `${currentUiTheme.bodyBg} min-h-screen flex flex-col justify-between selection:bg-amber-200 transition-colors duration-500 overflow-hidden`;
         }, [uiTheme]);
-        useEffect(() => { document.documentElement.lang = language; }, [language]);
+        useEffect(() => { document.documentElement.lang = language; document.documentElement.dir = langDir(language); }, [language]);
         useEffect(() => { setMuted(soundOff); }, [soundOff]);
 
         const [basket, setBasket] = useState(() => Array.isArray(saved.basketIds) ? saved.basketIds.map(id => Object.values(SHOPS).flatMap(shop => shop.products).find(p => p.id === id)).filter(Boolean) : []);
         const [userAnswer, setUserAnswer] = useState(typeof saved.userAnswer === 'string' ? saved.userAnswer : '');
         const [hintLevel, setHintLevel] = useState(Number.isInteger(saved.hintLevel) ? saved.hintLevel : 0);
         const [message, setMessage] = useState(null);
+        // The customer's face: neutral while they wait, happy on a right answer, thinking on a wrong one.
+        const [mood, setMood] = useState('neutral');
+        const [burst, setBurst] = useState(0);
+        const [sail, setSail] = useState(0);
         const [inventory, setInventory] = useState(Array.isArray(saved.inventory) ? saved.inventory : ['plant_flower']);
         const [equipped, setEquipped] = useState(saved.equipped || { awning: null, sign: null, mascot: null, plant: 'plant_flower' });
 
@@ -47,7 +57,8 @@ function MainApp() {
           completedOrders: saved.stats?.completedOrders ?? saved.customerIndex ?? 0,
           independentSuccess: saved.stats?.independentSuccess || 0,
           hintsRequested: saved.stats?.hintsRequested || 0,
-          skillsPracticed: new Set(saved.stats?.skillsPracticed || [])
+          skillsPracticed: new Set(saved.stats?.skillsPracticed || []),
+          badgeCounts: saved.stats?.badgeCounts && typeof saved.stats.badgeCounts === 'object' ? saved.stats.badgeCounts : {}
         });
 
         const [challengeBasket, setChallengeBasket] = useState(() => Array.isArray(saved.challengeBasketIds) ? saved.challengeBasketIds.map(id => Object.values(SHOPS).flatMap(shop => shop.products).find(p => p.id === id)).filter(Boolean) : []);
@@ -71,8 +82,12 @@ function MainApp() {
         const challengeMaximum = challengeMinimum + 20;
         const challengeGoal = language === 'es'
           ? `Elige ${challengeQuantity} artículos distintos por un total de ${challengeMinimum}–${challengeMaximum} MVR.`
+          : language === 'dv'
+          ? `ތަފާތު ${challengeQuantity} އެއްޗެހި ހޮވާ، ޖުމްލަ ${challengeMinimum}–${challengeMaximum} ރުފިޔާ.` /* NEEDS NATIVE DHIVEHI REVIEW */
           : `Choose ${challengeQuantity} different items totaling MVR ${challengeMinimum}–${challengeMaximum}.`;
         const currentCustomer = CUSTOMERS[customerIndex % CUSTOMERS.length];
+        // Customers are the same six islanders as the shopkeepers, in the same order.
+        const customerCharacter = AVATARS[customerIndex % AVATARS.length];
 
         const usedQuestionKeysRef = useRef(new Set());
 
@@ -81,7 +96,7 @@ function MainApp() {
         }, [track, level, currentShopId, customerIndex, activeShop]);
         const needsShelves = currentMission.type === 'count_items';
         const activeStep = !needsShelves && storyStep === 'shelves' ? 'order' : storyStep;
-        const missionHints = language === 'es'
+        const missionHints = language !== 'en'
           ? currentMission.type === 'count_items'
             ? [tr('hintCount'), `${tr('basketNeeds')} ${currentMission.targetQty} ${localProduct(language, currentMission.item)}.`, tr('adjustBasket')]
             : [tr('hintOne'), tr('hintTwo'), `${tr('hintAnswer')} ${currentMission.expectedNumeric}.`]
@@ -126,6 +141,7 @@ function MainApp() {
               handleSuccess();
             } else {
               playSound('hint');
+              setMood('thinking');
               setMessage({
                 type: 'error',
                 text: `${tr('basketNeeds')} ${currentMission.targetQty} ${localProduct(language, currentMission.item)}. ${tr('adjustBasket')}`
@@ -142,6 +158,7 @@ function MainApp() {
               handleSuccess();
             } else {
               playSound('hint');
+              setMood('thinking');
               setMessage({
                 type: 'error',
                 text: `${tr('wrongAnswer')} ${missionHints[Math.min(hintLevel, Math.max(0, missionHints.length - 2))]}`
@@ -152,6 +169,8 @@ function MainApp() {
 
         const handleSuccess = () => {
           setCompleting(true);
+          setMood('happy');
+          setBurst(n => n + 1);
           playSound('success');
           if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) triggerConfetti();
           const earned = 25;
@@ -165,7 +184,8 @@ function MainApp() {
             ...prev,
             completedOrders: prev.completedOrders + 1,
             independentSuccess: hintLevel === 0 ? prev.independentSuccess + 1 : prev.independentSuccess,
-            skillsPracticed: new Set([...prev.skillsPracticed, currentMission.strategyName])
+            skillsPracticed: new Set([...prev.skillsPracticed, currentMission.strategyName]),
+            badgeCounts: { ...prev.badgeCounts, [currentMission.badgeId]: (prev.badgeCounts[currentMission.badgeId] || 0) + 1 }
           }));
 
           setMessage({
@@ -182,6 +202,8 @@ function MainApp() {
           setHintLevel(0);
           setMessage(null);
           setStoryStep('order');
+          setMood('neutral');
+          setSail(n => n + 1);
           setCustomerIndex(prev => prev + 1);
           if ((customerIndex + 1) % 3 === 0 && level < 6) setLevel(prev => prev + 1);
         };
@@ -203,6 +225,12 @@ function MainApp() {
           setEquipped(prev => ({ ...prev, [upgrade.type]: upgrade.id }));
         };
 
+        // The badge's own name, for a track-level id, from the mission generator.
+        const earnedBadgeName = (id) => {
+          const [tk, lv] = id.split('-');
+          try { return generateUniqueMission(tk, Number(lv), activeShop, 0, null).badgeName; } catch { return null; }
+        };
+
         const handleResetProgress = () => {
           if (!window.confirm(tr('resetConfirm'))) return;
           localStorage.removeItem('math-market-progress-v1');
@@ -216,10 +244,21 @@ function MainApp() {
           setMessage(null);
           setCompleting(false);
           setStoryStep('order');
+          setMood('neutral');
         };
+
+        // A manipulative found the answer: put it in the answer box and check it.
+        const applyManipulativeAnswer = (value) => {
+          setUserAnswer(String(Number.isInteger(value) ? value : Number(value.toFixed(2))));
+          playSound('click');
+        };
+        const manipulative = currentMission.params?.manipulative;
+        const manipItem = currentMission.params?.itemId ? activeShop.products.find(p => p.id === currentMission.params.itemId) || currentMission.item : (currentMission.item || activeShop.products[0]);
 
         return (
           <div className="game-shell h-screen max-h-screen flex flex-col justify-between overflow-hidden">
+            {ART.backdrops.includes(uiTheme) && <div className={`game-backdrop ${currentUiTheme.isDark ? 'is-dark' : ''}`} aria-hidden="true"
+              style={{ '--backdrop-wide': `url("${backdropUrl(uiTheme, 'wide')}")`, '--backdrop-tall': `url("${backdropUrl(uiTheme, 'tall')}")` }} />}
             {/* COMPACT APP HEADER */}
             <header className={`${currentUiTheme.headerBg} game-header border-b py-2 px-4 transition-colors duration-500 shrink-0`}>
               <div className="game-header-top max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
@@ -253,7 +292,7 @@ function MainApp() {
                         track === 'explorer' ? currentUiTheme.navActive : currentUiTheme.navInactive
                       }`}
                     >
-                      🌱 {language === 'es' ? 'Explorador' : 'Explorer'} (KS1)
+                      🌱 {language === 'es' ? 'Explorador' : language === 'dv' ? 'ހޯދުންތެރިޔާ' : 'Explorer'} (KS1)
                     </button>
                     <button
                       onClick={() => { resetCurrentOrder(); setTrack('manager'); setLevel(1); playSound('click'); }}
@@ -261,7 +300,7 @@ function MainApp() {
                         track === 'manager' ? currentUiTheme.navActive : currentUiTheme.navInactive
                       }`}
                     >
-                      📦 {language === 'es' ? 'Gerente' : 'Manager'} (KS2 L)
+                      📦 {language === 'es' ? 'Gerente' : language === 'dv' ? 'މެނޭޖަރު' : 'Manager'} (KS2 L)
                     </button>
                     <button
                       onClick={() => { resetCurrentOrder(); setTrack('planner'); setLevel(1); playSound('click'); }}
@@ -269,7 +308,7 @@ function MainApp() {
                         track === 'planner' ? currentUiTheme.navActive : currentUiTheme.navInactive
                       }`}
                     >
-                      📊 {language === 'es' ? 'Planificador' : 'Planner'} (KS2 U)
+                      📊 {language === 'es' ? 'Planificador' : language === 'dv' ? 'ރޭވުންތެރިޔާ' : 'Planner'} (KS2 U)
                     </button>
                   </div>
                 </div>
@@ -293,9 +332,8 @@ function MainApp() {
                       </option>
                     ))}
                   </select>
-                  <select value={language} onChange={e => setLanguage(e.target.value)} aria-label="Language / Idioma" className="bg-white/70 border border-black/10 rounded-xl px-2 py-1 text-xs font-bold text-slate-900">
-                    <option value="en">EN · English</option>
-                    <option value="es">ES · Español</option>
+                  <select value={language} onChange={e => setLanguage(e.target.value)} aria-label="Language / ބަސް / Idioma" className="bg-white/70 border border-black/10 rounded-xl px-2 py-1 text-xs font-bold text-slate-900">
+                    {LANGUAGES.map(l => <option key={l.id} value={l.id} lang={l.id} dir={l.dir}>{l.label}</option>)}
                   </select>
                   <button type="button" onClick={() => setSoundOff(value => !value)} aria-label={tr(soundOff ? 'soundOn' : 'soundOff')} aria-pressed={soundOff} className="min-w-9 min-h-9 rounded-xl bg-black/5 border border-black/10">{soundOff ? '🔇' : '🔊'}</button>
                 </div>
@@ -373,6 +411,7 @@ function MainApp() {
                   <button onClick={() => setMessage(null)} aria-label={tr('close')} className="opacity-80 hover:opacity-100">✕</button>
                 </div>
               )}
+              <CoinBurst play={burst} />
               {mode === 'story' && completing && <button onClick={handleNextCustomer} className="w-full rounded-2xl bg-emerald-600 text-white p-3 font-extrabold mb-2">{tr('nextCustomer')} →</button>}
 
               {}
@@ -430,8 +469,9 @@ function MainApp() {
                         {/* CUSTOMER HEADER */}
                         <div className="flex items-center justify-between border-b pb-3">
                           <div className="flex items-center gap-3">
-                            <div className="w-14 h-14 rounded-2xl bg-amber-200 border-2 border-amber-300 flex items-center justify-center text-3xl shadow-inner animate-bounce-subtle">
-                              {currentCustomer.avatar}
+                            <div className={`customer-portrait mood-${mood}`}>
+                              <Art kind="character" id={customerCharacter.id} extra={mood} emoji={currentCustomer.avatar} size={96} label={localCustomerName(language, customerIndex, currentCustomer)} eager />
+                              <DhoniSail play={sail} />
                             </div>
                             <div>
                               <span className="text-[10px] font-bold uppercase tracking-wider text-amber-700">
@@ -491,10 +531,8 @@ function MainApp() {
                         )}
                       </div>
 
-                      <div className="story-scene rounded-2xl bg-gradient-to-r from-amber-100 to-emerald-100 p-2 flex items-center justify-center gap-4" aria-label={tr('myStall')}>
-                        <span className="text-3xl" aria-hidden="true">{selectedAvatarObj.avatar}</span>
-                        <span className="font-display font-extrabold text-emerald-900">{localShop(language, activeShop)}</span>
-                        {SHOP_UPGRADES.filter(upgrade => equipped[upgrade.type] === upgrade.id).map(upgrade => <span key={upgrade.id} title={localUpgrade(language, upgrade)} className="text-2xl" aria-label={localUpgrade(language, upgrade)}>{upgrade.icon}</span>)}
+                      <div className="story-scene rounded-2xl bg-gradient-to-r from-amber-100 to-emerald-100 p-2" aria-label={tr('myStall')}>
+                        <StallView shop={activeShop} equipped={equipped} avatar={selectedAvatarObj} label={localShop(language, activeShop)} localUpgrade={(u) => localUpgrade(language, u)} compact />
                       </div>
 
                       {/* STEP 1 NAVIGATION BUTTON */}
@@ -530,9 +568,9 @@ function MainApp() {
                             <button
                               key={p.id}
                               onClick={() => handleAddToBasket(p)}
-                              className={`${currentUiTheme.itemCard} game-product p-2.5 rounded-2xl border text-left transition transform active:scale-95 flex items-center gap-3 shadow-2xs hover:shadow-sm`}
+                              className={`${currentUiTheme.itemCard} game-product p-2.5 rounded-2xl border text-start transition transform active:scale-95 flex items-center gap-3 shadow-2xs hover:shadow-sm`}
                             >
-                              <div className="text-3xl">{p.icon}</div>
+                              <Art kind="product" id={p.id} emoji={p.icon} size={56} />
                               <div>
                                 <div className="font-bold text-xs leading-tight">{localProduct(language, p)}</div>
                                 <div className="text-xs text-amber-600 dark:text-amber-400 font-extrabold">MVR {p.price.toFixed(2)}</div>
@@ -556,7 +594,7 @@ function MainApp() {
                                     basket[idx] ? 'bg-amber-400/20 border-amber-500' : 'border-black/20 bg-black/5'
                                   }`}
                                 >
-                                  {basket[idx] ? basket[idx].icon : ''}
+                                  {basket[idx] ? <Art kind="product" id={basket[idx].id} emoji={basket[idx].icon} size={34} /> : ''}
                                 </div>
                               ))}
                             </div>
@@ -567,7 +605,7 @@ function MainApp() {
                         <div className={`${currentUiTheme.basketBg} game-basket p-3 rounded-2xl border`}>
                           <div className="flex items-center justify-between mb-1.5">
                             <span className="font-bold text-xs uppercase tracking-wider flex items-center gap-1.5">
-                              <i className="fa-solid fa-basket-shopping text-amber-500"></i> {tr('packed')} ({basket.length})
+                              {ART.basketStates ? <img className="basket-art" src={basketUrl(basketState(basket.length, currentMission.targetQty || 6, ART.basketStates), 128)} alt="" width="44" height="44" /> : <i className="fa-solid fa-basket-shopping text-amber-500"></i>} {tr('packed')} ({basket.length})
                             </span>
                             {basket.length > 0 && (
                               <button onClick={() => setBasket([])} className="text-xs text-rose-500 hover:underline font-bold">
@@ -586,9 +624,9 @@ function MainApp() {
                                   onClick={() => handleRemoveFromBasket(idx)}
                                   className="bg-white dark:bg-slate-800 border border-amber-300 px-2 py-1 min-h-10 rounded-xl text-xs font-bold flex items-center gap-1 cursor-pointer hover:bg-rose-50"
                                 >
-                                  <span>{item.icon}</span>
+                                  <Art kind="product" id={item.id} emoji={item.icon} size={32} />
                                   <span>{localProduct(language, item)}</span>
-                                  <span className="text-rose-500 ml-1">✕</span>
+                                  <span className="text-rose-500 ms-1">✕</span>
                                 </button>
                               ))}
                             </div>
@@ -644,12 +682,12 @@ function MainApp() {
                         {/* KEYPAD OR COUNT CONFIRMATION */}
                         {currentMission.type === 'count_items' ? (
                           <div className="p-6 bg-amber-500/10 border border-amber-500/30 rounded-3xl text-center space-y-3">
-                            <div className="text-4xl">🧺</div>
+                            {ART.basketStates ? <img className="basket-art mx-auto" src={basketUrl(basketState(basket.length, currentMission.targetQty || 6, ART.basketStates), 256)} alt="" width="120" height="120" /> : <div className="text-4xl">🧺</div>}
                             <h4 className="font-extrabold text-base">{tr('handBasket')}</h4>
                             <ul className="checkout-items flex flex-wrap justify-center gap-2 max-w-md mx-auto" aria-label={tr('selectedItems')}>
                               {basket.map((item, index) => (
                                 <li key={`${item.id}-${index}`} className="checkout-item w-12 h-12 rounded-xl bg-white border border-amber-300 shadow-sm flex items-center justify-center text-2xl" aria-label={localProduct(language, item)} title={localProduct(language, item)}>
-                                  <span aria-hidden="true">{item.icon}</span>
+                                  <Art kind="product" id={item.id} emoji={item.icon} size={40} />
                                 </li>
                               ))}
                             </ul>
@@ -658,6 +696,16 @@ function MainApp() {
                             </p>
                           </div>
                         ) : (
+                          <>
+                          {manipulative && <details className="manip-panel" open>
+                            <summary>✋ {tr('helper')}: {tr({ drawer: 'drawerTitle', scale: 'scaleTitle', slices: 'slicesTitle', 'trays-fill': 'traysTitle', 'trays-share': 'traysTitle' }[manipulative])}</summary>
+                            {manipulative === 'drawer' && <CashDrawer key={customerIndex} price={currentMission.params.price} paid={currentMission.params.paid} tr={tr}
+                              onExact={(v) => { applyManipulativeAnswer(v); }} onMiss={(text) => { playSound('hint'); setMood('thinking'); setMessage({ type: 'error', text }); }} />}
+                            {manipulative === 'scale' && <MarketScale key={customerIndex} kg={currentMission.params.kg} rate={currentMission.params.rate} item={manipItem} tr={tr} />}
+                            {manipulative === 'slices' && <SliceBoard key={customerIndex} num={currentMission.params.num} den={currentMission.params.den} total={currentMission.params.total} tr={tr} onUse={applyManipulativeAnswer} />}
+                            {manipulative === 'trays-fill' && <ShareTrays key={customerIndex} mode="fill" groups={currentMission.params.groups} per={currentMission.params.per} item={manipItem} tr={tr} onUse={applyManipulativeAnswer} />}
+                            {manipulative === 'trays-share' && <ShareTrays key={customerIndex} mode="share" groups={currentMission.params.groups} total={currentMission.params.total} item={manipItem} tr={tr} onUse={applyManipulativeAnswer} />}
+                          </details>}
                           <div className={`${currentUiTheme.keypadBg} game-keypad p-4 rounded-2xl border space-y-3`}>
                             <div className="text-xs font-bold uppercase text-amber-700 dark:text-amber-300">
                               {tr('enterAnswer')}
@@ -687,6 +735,7 @@ function MainApp() {
                               </div>
                             </div>
                           </div>
+                          </>
                         )}
                       </div>
 
@@ -732,9 +781,9 @@ function MainApp() {
                         <button
                           key={p.id}
                           onClick={() => setChallengeBasket(prev => [...prev, p])}
-                          className={`${currentUiTheme.itemCard} p-2.5 rounded-2xl border text-left transition flex items-center gap-2`}
+                          className={`${currentUiTheme.itemCard} p-2.5 rounded-2xl border text-start transition flex items-center gap-2`}
                         >
-                          <span className="text-2xl">{p.icon}</span>
+                          <Art kind="product" id={p.id} emoji={p.icon} size={48} />
                           <div>
                             <div className="font-bold text-xs leading-tight">{localProduct(language, p)}</div>
                             <div className="text-xs text-amber-600 font-extrabold">MVR {p.price.toFixed(2)}</div>
@@ -757,7 +806,7 @@ function MainApp() {
                             onClick={() => setChallengeBasket(prev => prev.filter((_, i) => i !== idx))}
                             className="bg-white dark:bg-slate-800 px-2.5 py-1 min-h-10 rounded-xl border text-xs font-bold flex items-center gap-1 cursor-pointer"
                           >
-                            <span>{item.icon}</span>
+                            <Art kind="product" id={item.id} emoji={item.icon} size={32} />
                             <span>{localProduct(language, item)}</span>
                             <span className="text-rose-500">✕</span>
                           </button>
@@ -801,6 +850,7 @@ function MainApp() {
                     </div>
                   </div>
 
+                  <div className="decorator-preview"><StallView shop={activeShop} equipped={equipped} avatar={selectedAvatarObj} label={tr('myStall')} localUpgrade={(u) => localUpgrade(language, u)} /></div>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                     {SHOP_UPGRADES.map(upgrade => {
                       const isBought = inventory.includes(upgrade.id);
@@ -877,11 +927,18 @@ function MainApp() {
                     {earnedBadges.length === 0 ? (
                       <p className="text-xs opacity-50 italic">{tr('noBadges')}</p>
                     ) : (
-                      <div className="flex flex-wrap gap-2">
-                        {earnedBadges.map((badge, idx) => (
-                          <span key={idx} className={`${currentUiTheme.badgeBg} px-2.5 py-1 rounded-xl text-xs font-bold`}>
-                            {badge}
-                          </span>
+                      <div className="badge-grid">
+                        {Object.entries(stats.badgeCounts).filter(([, n]) => n > 0).map(([id, n]) => {
+                          const tier = badgeTier(n);
+                          const name = earnedBadgeName(id) || id;
+                          return <div key={id} className="badge-card" title={`${name} · ${tr(tier)} · ×${n}`}>
+                            <Art kind="badge" id={id} extra={tier} emoji={name.split(' ').pop()} size={72} label={`${name} (${tr(tier)})`} />
+                            <span className="badge-name">{name.replace(/\s\S+$/u, '')}</span>
+                            <span className={`badge-tier tier-${tier}`}>{tr(tier)} · ×{n}</span>
+                          </div>;
+                        })}
+                        {earnedBadges.filter(name => !Object.keys(stats.badgeCounts).some(id => earnedBadgeName(id) === name)).map((badge, idx) => (
+                          <span key={idx} className={`${currentUiTheme.badgeBg} px-2.5 py-1 rounded-xl text-xs font-bold`}>{badge}</span>
                         ))}
                       </div>
                     )}
@@ -893,7 +950,7 @@ function MainApp() {
 
             {/* COMPACT FOOTER */}
             <footer className="game-footer text-center py-1.5 text-[11px] opacity-60 w-full shrink-0">
-              {language === 'es' ? 'Math Market • Aventura de mercado • Matemáticas de las etapas 1 y 2' : 'Math Market • Shopkeeping Adventure • Maldivian National Curriculum Framework (Key Stage 1 & 2)'}
+              {language === 'es' ? 'Math Market • Aventura de mercado • Matemáticas de las etapas 1 y 2' : language === 'dv' ? 'މެތް މާކެޓް • ފިހާރަ ދަތުރު • ދިވެހިރާއްޖޭގެ ޤައުމީ މަންހަޖު (ކީ ސްޓޭޖް 1 އާއި 2)' : 'Math Market • Shopkeeping Adventure • Maldivian National Curriculum Framework (Key Stage 1 & 2)'}
             </footer>
           </div>
         );

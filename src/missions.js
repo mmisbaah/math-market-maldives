@@ -34,6 +34,7 @@ function generateUniqueMission(track, level, activeShop, customerIndex, usedKeys
                 skillName: 'KS1 Strand 1: Count & Match Quantities',
                 instruction: `Assalamu alaikum! Please select exactly ${targetQty} ${item1.name}s from the shelf.`,
                 instructionEs: `¡Assalamu alaikum! Elige exactamente ${targetQty} unidades de ${item1.name} del estante.`,
+                instructionDv: `އައްސަލާމު ޢަލައިކުމް! ފިހާރައިން ${targetQty} ${item1.name} ހޮވާދީ.`, /* NEEDS NATIVE DHIVEHI REVIEW */
                 targetQty: targetQty,
                 item: item1,
                 type: 'count_items',
@@ -54,6 +55,7 @@ function generateUniqueMission(track, level, activeShop, customerIndex, usedKeys
                 skillName: 'KS1 Strand 1: Compare & Count On',
                 instruction: `I need ${qty1} ${item1.name}s and ${qty2} ${item2.name}s. What is the total item count?`,
                 instructionEs: `Necesito ${qty1} unidades de ${item1.name} y ${qty2} de ${item2.name}. ¿Cuántos artículos hay en total?`,
+                instructionDv: `އަހަރެންނަށް ${qty1} ${item1.name} އާއި ${qty2} ${item2.name} ބޭނުން. ޖުމްލަ ކިތައް ތަކެތި؟`, /* NEEDS NATIVE DHIVEHI REVIEW */
                 targetTotalQty: qty1 + qty2,
                 expectedNumeric: qty1 + qty2,
                 type: 'math_answer',
@@ -74,6 +76,7 @@ function generateUniqueMission(track, level, activeShop, customerIndex, usedKeys
                 skillName: 'KS1 Strand 1: Addition within 20',
                 instruction: `An order requires ${a} ${item1.name}s plus ${b} ${item2.name}s. How many items total?`,
                 instructionEs: `Un pedido lleva ${a} unidades de ${item1.name} y ${b} de ${item2.name}. ¿Cuántos artículos hay en total?`,
+                instructionDv: `އޯޑަރެއްގައި ${a} ${item1.name} އާއި ${b} ${item2.name} ހިމެނޭ. ޖުމްލަ ކިތައް ތަކެތި؟`, /* NEEDS NATIVE DHIVEHI REVIEW */
                 expectedNumeric: a + b,
                 type: 'math_answer',
                 strategyName: 'Adding Parts to Whole',
@@ -95,6 +98,8 @@ function generateUniqueMission(track, level, activeShop, customerIndex, usedKeys
                 skillName: 'KS1 Strand 2: MVR Currency & Subtraction',
                 instruction: `The price is MVR ${price}. The customer pays with an MVR ${paid} note. Calculate exact MVR change.`,
                 instructionEs: `El precio es ${price} MVR. El cliente paga con ${paid} MVR. Calcula el cambio exacto.`,
+                instructionDv: `އަގަކީ ${price} ރުފިޔާ. ކަސްޓަމަރު ދެނީ ${paid} ރުފިޔާގެ ނޯޓެއް. ބާކީ ދޭންވީ ކިތައް ރުފިޔާ؟`, /* NEEDS NATIVE DHIVEHI REVIEW */
+                params: { manipulative: 'drawer', price, paid },
                 expectedNumeric: paid - price,
                 type: 'math_answer',
                 strategyName: 'Count-Back Subtraction in MVR',
@@ -116,6 +121,7 @@ function generateUniqueMission(track, level, activeShop, customerIndex, usedKeys
                 skillName: 'KS1 Strand 2: Whole Number MVR Budgeting',
                 instruction: `With an MVR ${budget} budget, buying ${qty} ${item1.name}s at MVR ${unitP} each costs MVR ${spent}. How much MVR is left?`,
                 instructionEs: `Tienes ${budget} MVR. Compras ${qty} unidades de ${item1.name} a ${unitP} MVR cada una y gastas ${spent} MVR. ¿Cuánto queda?`,
+                instructionDv: `${budget} ރުފިޔާ އެބައޮތް. ${qty} ${item1.name}، އެއްޗަކަށް ${unitP} ރުފިޔާއިން ގަތީމަ ${spent} ރުފިޔާ ޚަރަދުވި. ބާކީ ކިތައް ރުފިޔާ؟`, /* NEEDS NATIVE DHIVEHI REVIEW */
                 expectedNumeric: budget - spent,
                 type: 'math_answer',
                 strategyName: 'Budget Allocation in MVR',
@@ -135,6 +141,7 @@ function generateUniqueMission(track, level, activeShop, customerIndex, usedKeys
                 skillName: 'KS1 Strand 1 & 2: Combined Operations',
                 instruction: `Festival order: Serve ${a} ${item1.name}s and ${b} ${item2.name}s. Total items?`,
                 instructionEs: `Pedido del festival: sirve ${a} unidades de ${item1.name} y ${b} de ${item2.name}. ¿Cuántos artículos son?`,
+                instructionDv: `ފެސްޓިވަލް އޯޑަރު: ${a} ${item1.name} އާއި ${b} ${item2.name}. ޖުމްލަ ކިތައް ތަކެތި؟`, /* NEEDS NATIVE DHIVEHI REVIEW */
                 expectedNumeric: a + b,
                 type: 'math_answer',
                 strategyName: 'Combined Assembly Strategy',
@@ -158,6 +165,7 @@ function generateUniqueMission(track, level, activeShop, customerIndex, usedKeys
                 skillName: 'KS2 Strand 1: Adding Whole MVR Prices',
                 instruction: `Buying ${q1} ${item1.name}s (MVR ${item1.price.toFixed(2)} ea) + ${q2} ${item2.name} (MVR ${item2.price.toFixed(2)} ea). Total cost in MVR?`,
                 instructionEs: `Compras ${q1} unidades de ${item1.name} (${item1.price.toFixed(2)} MVR cada una) y ${q2} de ${item2.name} (${item2.price.toFixed(2)} MVR cada una). ¿Cuál es el costo total?`,
+                instructionDv: `${q1} ${item1.name} (އެއްޗަކަށް ${item1.price.toFixed(2)} ރުފިޔާ) އާއި ${q2} ${item2.name} (އެއްޗަކަށް ${item2.price.toFixed(2)} ރުފިޔާ) ގަނެފި. ޖުމްލަ އަގު ކިތައް ރުފިޔާ؟`, /* NEEDS NATIVE DHIVEHI REVIEW */
                 expectedNumeric: p1 + p2,
                 type: 'math_answer',
                 strategyName: 'Multi-Item MVR Addition',
@@ -177,6 +185,8 @@ function generateUniqueMission(track, level, activeShop, customerIndex, usedKeys
                 skillName: 'KS2 Strand 1: Multiplication & Equal Groups',
                 instruction: `Pack ${groups} boxes with ${perGroup} ${item2.name}s each. How many total items are packed?`,
                 instructionEs: `Prepara ${groups} cajas con ${perGroup} unidades de ${item2.name} en cada una. ¿Cuántos artículos hay en total?`,
+                instructionDv: `${groups} ފޮށީގައި، ކޮންމެ ފޮށްޓެއްގައި ${perGroup} ${item2.name} ލާށެވެ. ޖުމްލަ ކިތައް ތަކެތި؟`, /* NEEDS NATIVE DHIVEHI REVIEW */
+                params: { manipulative: 'trays-fill', groups, per: perGroup, itemId: item2.id },
                 expectedNumeric: groups * perGroup,
                 type: 'math_answer',
                 strategyName: 'Equal Groups Multiplication',
@@ -196,6 +206,8 @@ function generateUniqueMission(track, level, activeShop, customerIndex, usedKeys
                 skillName: 'KS2 Strand 1: Division & Fair Sharing',
                 instruction: `Divide ${totalItems} ${item3.name}s equally into ${packs} market gift packs. How many in each pack?`,
                 instructionEs: `Reparte ${totalItems} unidades de ${item3.name} por igual entre ${packs} paquetes. ¿Cuántas van en cada paquete?`,
+                instructionDv: `${totalItems} ${item3.name}، ${packs} ޕެކެޓަށް އެއްވަރަށް ބަހާލާ. ކޮންމެ ޕެކެޓެއްގައި ކިތައް؟`, /* NEEDS NATIVE DHIVEHI REVIEW */
+                params: { manipulative: 'trays-share', groups: packs, total: totalItems, itemId: item3.id },
                 expectedNumeric: perPack,
                 type: 'math_answer',
                 strategyName: 'Fair Share Division',
@@ -216,6 +228,8 @@ function generateUniqueMission(track, level, activeShop, customerIndex, usedKeys
                 skillName: 'KS2 Strand 2: MVR Exact Change',
                 instruction: `Total bill is MVR ${totalPrice.toFixed(2)}. Paid with an MVR ${paid.toFixed(2)} note. Calculate exact change in MVR.`,
                 instructionEs: `La cuenta es de ${totalPrice.toFixed(2)} MVR. Pagan con ${paid.toFixed(2)} MVR. Calcula el cambio exacto.`,
+                instructionDv: `ބިލު ${totalPrice.toFixed(2)} ރުފިޔާ. ${paid.toFixed(2)} ރުފިޔާގެ ނޯޓެއް ދީފި. ބާކީ ކިތައް ރުފިޔާ؟`, /* NEEDS NATIVE DHIVEHI REVIEW */
+                params: { manipulative: 'drawer', price: totalPrice, paid },
                 expectedNumeric: paid - totalPrice,
                 type: 'math_answer',
                 strategyName: 'Decimal Cash Subtraction',
@@ -237,6 +251,8 @@ function generateUniqueMission(track, level, activeShop, customerIndex, usedKeys
                 skillName: 'KS2 Strand 1: Fractions & Parts',
                 instruction: `A recipe calls for ${num}/${den} of a tray of ${item2.name}s (${totalUnits} units per tray). How many units is ${num}/${den}?`,
                 instructionEs: `Una receta pide ${num}/${den} de una bandeja de ${item2.name} (${totalUnits} unidades por bandeja). ¿Cuántas unidades son ${num}/${den}?`,
+                instructionDv: `ރެސިޕީއަކަށް ${item2.name} ތަށިއެއްގެ ${num}/${den} ބޭނުން (ތަށީގައި ${totalUnits} އެއްޗެހި). ${num}/${den} އަކީ ކިތައް؟`, /* NEEDS NATIVE DHIVEHI REVIEW */
+                params: { manipulative: 'slices', num, den, total: totalUnits, itemId: item2.id },
                 expectedNumeric: ans,
                 type: 'math_answer',
                 strategyName: 'Fractional Part Calculation',
@@ -257,6 +273,7 @@ function generateUniqueMission(track, level, activeShop, customerIndex, usedKeys
                 skillName: 'KS2 Strand 1 & 2: Multistep Order Solving',
                 instruction: `Order: ${packs} packs of ${item1.name} (MVR ${item1.price.toFixed(2)} ea) + MVR ${fee.toFixed(2)} delivery fee. Total bill in MVR?`,
                 instructionEs: `Pedido: ${packs} paquetes de ${item1.name} (${item1.price.toFixed(2)} MVR cada uno) más ${fee.toFixed(2)} MVR de entrega. ¿Cuál es la cuenta total?`,
+                instructionDv: `އޯޑަރު: ${packs} ޕެކެޓް ${item1.name} (އެއް ޕެކެޓަށް ${item1.price.toFixed(2)} ރުފިޔާ) އާއި ${fee.toFixed(2)} ރުފިޔާގެ ޑެލިވަރީ ފީ. ޖުމްލަ ބިލު ކިތައް؟`, /* NEEDS NATIVE DHIVEHI REVIEW */
                 expectedNumeric: total,
                 type: 'math_answer',
                 strategyName: 'Multi-Step Financial Order',
@@ -279,6 +296,7 @@ function generateUniqueMission(track, level, activeShop, customerIndex, usedKeys
                 skillName: 'KS2 Upper Strand 1: Decimal Addition',
                 instruction: `Item A costs MVR ${price1.toFixed(2)} and Item B costs MVR ${price2.toFixed(2)}. Calculate total cost in MVR.`,
                 instructionEs: `El artículo A cuesta ${price1.toFixed(2)} MVR y el B cuesta ${price2.toFixed(2)} MVR. Calcula el costo total.`,
+                instructionDv: `ތަކެތި A ގެ އަގު ${price1.toFixed(2)} ރުފިޔާ، ތަކެތި B ގެ އަގު ${price2.toFixed(2)} ރުފިޔާ. ޖުމްލަ އަގު ކިތައް؟`, /* NEEDS NATIVE DHIVEHI REVIEW */
                 expectedNumeric: price1 + price2,
                 type: 'math_answer',
                 strategyName: 'Decimal Alignment Addition',
@@ -297,6 +315,8 @@ function generateUniqueMission(track, level, activeShop, customerIndex, usedKeys
                 skillName: 'KS2 Upper Strand 2: Weight & Rates',
                 instruction: `Produce costs MVR ${rate.toFixed(2)} per kg. What is the total cost for a ${kg} kg bag in MVR?`,
                 instructionEs: `El producto cuesta ${rate.toFixed(2)} MVR por kg. ¿Cuánto cuesta una bolsa de ${kg} kg?`,
+                instructionDv: `ކިލޯއަކަށް ${rate.toFixed(2)} ރުފިޔާ. ${kg} ކިލޯގެ ދަބަހަކަށް ޖުމްލަ ކިތައް ރުފިޔާ؟`, /* NEEDS NATIVE DHIVEHI REVIEW */
+                params: { manipulative: 'scale', kg, rate },
                 expectedNumeric: kg * rate,
                 type: 'math_answer',
                 strategyName: 'Rate Multiplication',
@@ -315,6 +335,7 @@ function generateUniqueMission(track, level, activeShop, customerIndex, usedKeys
                 skillName: 'KS2 Upper Strand 1: Proportional Ratios',
                 instruction: `A 1-batch recipe requires ${base} kg coconut. For a ${scale}-batch order, how many kg of coconut are needed?`,
                 instructionEs: `Una tanda necesita ${base} kg de coco. ¿Cuántos kg hacen falta para ${scale} tandas?`,
+                instructionDv: `އެއް ބެޗަކަށް ${base} ކިލޯ ކާށި ބޭނުން. ${scale} ބެޗަށް ކިތައް ކިލޯ؟`, /* NEEDS NATIVE DHIVEHI REVIEW */
                 expectedNumeric: base * scale,
                 type: 'math_answer',
                 strategyName: 'Proportional Ratio Scaling',
@@ -336,6 +357,7 @@ function generateUniqueMission(track, level, activeShop, customerIndex, usedKeys
                 skillName: 'KS2 Upper Strand 1: Percentage Discounts',
                 instruction: `Bill total is MVR ${rawTotal.toFixed(2)}. Apply a ${discountPct}% Festival Discount. Calculate final price in MVR.`,
                 instructionEs: `La cuenta es de ${rawTotal.toFixed(2)} MVR. Aplica un descuento del ${discountPct}% y calcula el precio final.`,
+                instructionDv: `ބިލު ${rawTotal.toFixed(2)} ރުފިޔާ. ${discountPct}% ޑިސްކައުންޓް ދިނުމަށްފަހު އަގު ކިތައް؟`, /* NEEDS NATIVE DHIVEHI REVIEW */
                 expectedNumeric: rawTotal - discountAmt,
                 type: 'math_answer',
                 strategyName: 'Percentage Deduction Strategy',
@@ -355,6 +377,7 @@ function generateUniqueMission(track, level, activeShop, customerIndex, usedKeys
                 skillName: 'KS2 Upper Strand 2: Capital & Budget Management',
                 instruction: `With MVR ${budget.toFixed(2)} capital, after stock purchase of MVR ${itemCost.toFixed(2)}, how much capital remains in MVR?`,
                 instructionEs: `Tienes ${budget.toFixed(2)} MVR de capital. Tras comprar existencias por ${itemCost.toFixed(2)} MVR, ¿cuánto queda?`,
+                instructionDv: `${budget.toFixed(2)} ރުފިޔާގެ ކެޕިޓަލް އެބައޮތް. ${itemCost.toFixed(2)} ރުފިޔާގެ ތަކެތި ގަތުމަށްފަހު ބާކީ ކިތައް؟`, /* NEEDS NATIVE DHIVEHI REVIEW */
                 expectedNumeric: budget - itemCost,
                 type: 'math_answer',
                 strategyName: 'Capital Budgeting',
@@ -373,6 +396,7 @@ function generateUniqueMission(track, level, activeShop, customerIndex, usedKeys
                 skillName: 'KS2 Upper Strand 1 & 2: Revenue, Costs & Net Profit',
                 instruction: `Stall Summary: Total Revenue = MVR ${revenue.toFixed(2)}, Total Costs = MVR ${costs.toFixed(2)}. Calculate Net Profit in MVR.`,
                 instructionEs: `Resumen del puesto: ingresos = ${revenue.toFixed(2)} MVR; costos = ${costs.toFixed(2)} MVR. Calcula la ganancia neta.`,
+                instructionDv: `ފިހާރައިގެ ޚުލާސާ: ޖުމްލަ އާމްދަނީ ${revenue.toFixed(2)} ރުފިޔާ، ޖުމްލަ ޚަރަދު ${costs.toFixed(2)} ރުފިޔާ. ސާފު ފައިދާ ކިތައް؟`, /* NEEDS NATIVE DHIVEHI REVIEW */
                 expectedNumeric: revenue - costs,
                 type: 'math_answer',
                 strategyName: 'Profit Formula (Revenue - Costs)',
@@ -391,6 +415,8 @@ function generateUniqueMission(track, level, activeShop, customerIndex, usedKeys
           usedKeysSet.add(key);
         }
 
+        // One badge per track and level: the art and the tier counts key on it.
+        mission.badgeId = `${track}-${level}`;
         return mission;
       }
 export { generateUniqueMission };

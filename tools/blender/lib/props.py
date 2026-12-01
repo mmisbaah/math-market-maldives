@@ -83,8 +83,8 @@ def scale_body(max_kg=10):
         tube([(DIAL.x + x0, DIAL.y - 0.025, DIAL.z + z0), (DIAL.x + x1, DIAL.y - 0.025, DIAL.z + z1)], 0.009 if big else 0.005, ink)
         if big:
             kg = k // 2
-            rn = DIAL_R - 0.2
-            text3d(str(kg), 0.085, 0.004, ink, loc=(DIAL.x + rn * math.sin(a), DIAL.y - 0.025, DIAL.z + rn * math.cos(a)), rot=(90, 0, 0), bev=0.0)
+            rn = DIAL_R - 0.21
+            text3d(str(kg), 0.12, 0.004, mat('plastic', '#141418', rough=0.4), loc=(DIAL.x + rn * math.sin(a), DIAL.y - 0.025, DIAL.z + rn * math.cos(a)), rot=(90, 0, 0), bev=0.0)
     text3d('kg', 0.08, 0.004, mat('plastic', '#d8423a'), loc=(DIAL.x, DIAL.y - 0.025, DIAL.z - 0.22), rot=(90, 0, 0), bev=0)
     sphere(0.045, mat('metal', '#2a2a30', rough=0.3), loc=DIAL + Vector((0, -0.05, 0)), scale=(1, 0.5, 1), segs=16)
     # glass over the dial

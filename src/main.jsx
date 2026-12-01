@@ -8,5 +8,7 @@ import '@fontsource/fredoka/700.css';
 import '@fontsource/quicksand/500.css';
 import '@fontsource/quicksand/600.css';
 import '@fontsource/quicksand/700.css';
+import '@fontsource/noto-sans-thaana/400.css';
+import '@fontsource/noto-sans-thaana/700.css';
 import './styles.css';
 createRoot(document.getElementById('root')).render(<MainApp />);

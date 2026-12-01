@@ -5,3 +5,4 @@ dist/
 tools/blender/out/
 tools/blender/cache/
 __pycache__/
+dist-kv/
