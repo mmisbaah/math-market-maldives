@@ -151,8 +151,8 @@ if (!inlineAll) {
 // ---- 2. bind the namespace to the Pages project
 await api('PATCH', `/accounts/${ACCOUNT}/pages/projects/${PROJECT}`, JSON.stringify({
   deployment_configs: {
-    production: { kv_namespaces: { SITE: { namespace_id: ns.id } }, compatibility_date: '2024-09-23' },
-    preview: { kv_namespaces: { SITE: { namespace_id: ns.id } }, compatibility_date: '2024-09-23' },
+    production: { kv_namespaces: { SITE: { namespace_id: ns.id } } },
+    preview: { kv_namespaces: { SITE: { namespace_id: ns.id } } },
   },
 }), { 'Content-Type': 'application/json' });
 

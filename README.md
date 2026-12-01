@@ -101,3 +101,16 @@ NODE_USE_ENV_PROXY=1 node tools/pages-kv-deploy.mjs preview
 NODE_USE_ENV_PROXY=1 node tools/pages-kv-deploy.mjs main
 ```
 
+
+KV's free plan allows only 1,000 writes a day across the whole account. When
+that's used up, `tools/pages-d1-deploy.mjs` does the same job with a D1
+database (100,000 free row writes a day): files are stored once per content
+hash, so a redeploy only uploads what changed. The live site is currently
+served this way.
+
+```bash
+npm run build
+NODE_USE_ENV_PROXY=1 node tools/pages-d1-deploy.mjs preview   # preview.math-market-atollingo.pages.dev
+NODE_USE_ENV_PROXY=1 node tools/pages-d1-deploy.mjs main      # mathmarket.atollingo.com
+BASE=https://mathmarket.atollingo.com/ npm run check:browser
+```
