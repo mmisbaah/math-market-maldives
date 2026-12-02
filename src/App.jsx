@@ -49,6 +49,8 @@ function MainApp() {
         const [mood, setMood] = useState('neutral');
         const [burst, setBurst] = useState(0);
         const [sail, setSail] = useState(0);
+        // On narrow screens the hands-on helper and the keypad take turns.
+        const [payView, setPayView] = useState('hands');
         const [inventory, setInventory] = useState(Array.isArray(saved.inventory) ? saved.inventory : ['plant_flower']);
         const [equipped, setEquipped] = useState(saved.equipped || { awning: null, sign: null, mascot: null, plant: 'plant_flower' });
 
@@ -203,6 +205,7 @@ function MainApp() {
           setMessage(null);
           setStoryStep('order');
           setMood('neutral');
+          setPayView('hands');
           setSail(n => n + 1);
           setCustomerIndex(prev => prev + 1);
           if ((customerIndex + 1) % 3 === 0 && level < 6) setLevel(prev => prev + 1);
@@ -250,172 +253,121 @@ function MainApp() {
         // A manipulative found the answer: put it in the answer box and check it.
         const applyManipulativeAnswer = (value) => {
           setUserAnswer(String(Number.isInteger(value) ? value : Number(value.toFixed(2))));
+          setPayView('keypad');
           playSound('click');
         };
         const manipulative = currentMission.params?.manipulative;
         const manipItem = currentMission.params?.itemId ? activeShop.products.find(p => p.id === currentMission.params.itemId) || currentMission.item : (currentMission.item || activeShop.products[0]);
 
+        const submitPicnic = () => {
+          const total = challengeBasket.reduce((sum, item) => sum + item.price, 0);
+          const uniqueTypes = new Set(challengeBasket.map(i => i.id)).size;
+          if (challengeBasket.length === challengeQuantity && uniqueTypes === challengeQuantity && total >= challengeMinimum && total <= challengeMaximum) {
+            playSound('success');
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) triggerConfetti();
+            setCoins(c => c + 50);
+            setMessage({ type: 'success', text: tr('picnicSuccess') });
+            setChallengeBasket([]);
+            setChallengeRound(round => round + 1);
+          } else {
+            playSound('hint');
+            setMessage({ type: 'error', text: `${challengeGoal} ${tr('total')} MVR ${total.toFixed(2)}.` });
+          }
+        };
+        const trackButtons = [
+          { id: 'explorer', icon: '🌱', label: language === 'es' ? 'Explorador' : language === 'dv' ? 'ހޯދުންތެރިޔާ' : 'Explorer', ks: 'KS1' },
+          { id: 'manager', icon: '📦', label: language === 'es' ? 'Gerente' : language === 'dv' ? 'މެނޭޖަރު' : 'Manager', ks: 'KS2' },
+          { id: 'planner', icon: '📊', label: language === 'es' ? 'Planificador' : language === 'dv' ? 'ރޭވުންތެރިޔާ' : 'Planner', ks: 'KS2+' },
+        ];
+        const tabs = [
+          { id: 'story', icon: 'fa-store', label: tr('serve') },
+          { id: 'challenge', icon: 'fa-basket-shopping', label: tr('picnic') },
+          { id: 'decorator', icon: 'fa-paint-roller', label: tr('decorate') },
+          { id: 'dashboard', icon: 'fa-chart-line', label: tr('progress') },
+        ];
+        const latestHint = hintLevel > 0 ? missionHints[Math.min(hintLevel, missionHints.length) - 1] : null;
+        const keypad = (
+          <div className={`${currentUiTheme.keypadBg} game-keypad keypad border`}>
+            <div className="keypad-label">{tr('enterAnswer')}</div>
+            <div className="keypad-display" aria-live="polite">{userAnswer || '0'}</div>
+            <div className="keypad-grid">
+              {['7','8','9','DEL','4','5','6','CLEAR','1','2','3','.','0'].map(k => (
+                <button key={k} type="button" onClick={() => handleKeypadPress(k)}
+                  className={`${currentUiTheme.keypadKey} keypad-key border ${k === 'DEL' || k === 'CLEAR' ? 'is-edit' : ''} ${k === '0' ? 'is-wide' : ''}`}>{k}</button>
+              ))}
+            </div>
+          </div>
+        );
+        const MAX_TRAY = Math.max(10, currentMission.targetQty || 0);
+
         return (
-          <div className="game-shell h-screen max-h-screen flex flex-col justify-between overflow-hidden">
+          <div className="app game-shell">
             {ART.backdrops.includes(uiTheme) && <div className={`game-backdrop ${currentUiTheme.isDark ? 'is-dark' : ''}`} aria-hidden="true"
               style={{ '--backdrop-wide': `url("${backdropUrl(uiTheme, 'wide')}")`, '--backdrop-tall': `url("${backdropUrl(uiTheme, 'tall')}")` }} />}
-            {/* COMPACT APP HEADER */}
-            <header className={`${currentUiTheme.headerBg} game-header border-b py-2 px-4 transition-colors duration-500 shrink-0`}>
-              <div className="game-header-top max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-xl bg-amber-500 flex items-center justify-center text-white text-lg font-bold shadow-xs">
-                    🌴
-                  </div>
-                  <div>
-                    <h1 className="text-base font-extrabold font-display leading-tight flex items-center gap-1.5">
-                      Math Market
-                      <span className="text-[10px] font-normal px-1.5 py-0.2 rounded-full bg-amber-500/20 text-amber-800 border border-amber-300">
-                        Maldives NCF
-                      </span>
-                    </h1>
-                  </div>
+
+            {/* HEADER: one row of controls, and the tabs once the game is open */}
+            <header className={`${currentUiTheme.headerBg} game-header app-header border-b`}>
+              <div className="hdr-row">
+                <div className="hdr-brand">
+                  <span className="hdr-logo" aria-hidden="true">🌴</span>
+                  <h1 className="font-display">Math Market <span className="hdr-tag">Maldives NCF</span></h1>
                 </div>
-
-                {/* TRACK SELECTOR & HOME BUTTON */}
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => { setMode('home'); playSound('click'); }}
-                    className={`px-3 py-1 rounded-xl text-xs font-bold transition flex items-center gap-1 bg-amber-500/20 text-amber-900 border border-amber-300 hover:bg-amber-500/30`}
-                  >
-                    <span>🏠</span> <span>{tr('home')}</span>
-                  </button>
-
-                  <div className="hidden sm:flex items-center bg-black/5 p-0.5 rounded-xl border border-black/5">
-                    <button
-                      onClick={() => { resetCurrentOrder(); setTrack('explorer'); setLevel(1); playSound('click'); }}
-                      className={`px-2 py-1 rounded-lg text-xs font-bold transition ${
-                        track === 'explorer' ? currentUiTheme.navActive : currentUiTheme.navInactive
-                      }`}
-                    >
-                      🌱 {language === 'es' ? 'Explorador' : language === 'dv' ? 'ހޯދުންތެރިޔާ' : 'Explorer'} (KS1)
+                <button type="button" onClick={() => { setMode('home'); playSound('click'); }} className="hdr-btn hdr-home" aria-label={tr('home')}>
+                  <span aria-hidden="true">🏠</span><span className="hdr-label">{tr('home')}</span>
+                </button>
+                <div className="hdr-tracks" role="group" aria-label={tr('chooseTrack')}>
+                  {trackButtons.map(tb => (
+                    <button key={tb.id} type="button" onClick={() => { resetCurrentOrder(); setTrack(tb.id); setLevel(1); playSound('click'); }}
+                      className={`${track === tb.id ? currentUiTheme.navActive : currentUiTheme.navInactive} hdr-track`} aria-pressed={track === tb.id}>
+                      <span aria-hidden="true">{tb.icon}</span> {tb.label} <span className="hdr-ks">({tb.ks})</span>
                     </button>
-                    <button
-                      onClick={() => { resetCurrentOrder(); setTrack('manager'); setLevel(1); playSound('click'); }}
-                      className={`px-2 py-1 rounded-lg text-xs font-bold transition ${
-                        track === 'manager' ? currentUiTheme.navActive : currentUiTheme.navInactive
-                      }`}
-                    >
-                      📦 {language === 'es' ? 'Gerente' : language === 'dv' ? 'މެނޭޖަރު' : 'Manager'} (KS2 L)
-                    </button>
-                    <button
-                      onClick={() => { resetCurrentOrder(); setTrack('planner'); setLevel(1); playSound('click'); }}
-                      className={`px-2 py-1 rounded-lg text-xs font-bold transition ${
-                        track === 'planner' ? currentUiTheme.navActive : currentUiTheme.navInactive
-                      }`}
-                    >
-                      📊 {language === 'es' ? 'Planificador' : language === 'dv' ? 'ރޭވުންތެރިޔާ' : 'Planner'} (KS2 U)
-                    </button>
-                  </div>
+                  ))}
                 </div>
-
-                {/* COINS & THEME SELECTOR */}
-                <div className="flex items-center gap-2">
-                  <div className="flex items-center gap-1 bg-amber-500/10 border border-amber-500/30 px-2.5 py-1 rounded-xl font-bold text-amber-700 dark:text-amber-300 text-xs">
-                    <span>🪙</span>
-                    <span>{coins} MVR</span>
-                  </div>
-
-                  <select
-                    value={uiTheme}
-                    onChange={(e) => { setUiTheme(e.target.value); playSound('click'); }}
-                    aria-label={tr('chooseTheme')}
-                    className="bg-black/5 border border-black/10 rounded-xl px-2 py-1 text-xs font-bold outline-none cursor-pointer"
-                  >
-                    {Object.values(UI_THEMES).map(t => (
-                      <option key={t.id} value={t.id} className="text-slate-800">
-                        {t.icon} {localTheme(language, t)}
-                      </option>
-                    ))}
+                <div className="hdr-right">
+                  <div className="hdr-coins"><span aria-hidden="true">🪙</span><span>{coins}</span><span className="hdr-label"> MVR</span></div>
+                  <select value={uiTheme} onChange={(e) => { setUiTheme(e.target.value); playSound('click'); }} aria-label={tr('chooseTheme')} className="hdr-select hdr-theme">
+                    {Object.values(UI_THEMES).map(th => <option key={th.id} value={th.id} className="text-slate-800">{th.icon} {localTheme(language, th)}</option>)}
                   </select>
-                  <select value={language} onChange={e => setLanguage(e.target.value)} aria-label="Language / ބަސް / Idioma" className="bg-white/70 border border-black/10 rounded-xl px-2 py-1 text-xs font-bold text-slate-900">
+                  <select value={language} onChange={e => setLanguage(e.target.value)} aria-label="Language / ބަސް / Idioma" className="hdr-select hdr-lang">
                     {LANGUAGES.map(l => <option key={l.id} value={l.id} lang={l.id} dir={l.dir}>{l.label}</option>)}
                   </select>
-                  <button type="button" onClick={() => setSoundOff(value => !value)} aria-label={tr(soundOff ? 'soundOn' : 'soundOff')} aria-pressed={soundOff} className="min-w-9 min-h-9 rounded-xl bg-black/5 border border-black/10">{soundOff ? '🔇' : '🔊'}</button>
+                  <button type="button" onClick={() => setSoundOff(value => !value)} aria-label={tr(soundOff ? 'soundOn' : 'soundOff')} aria-pressed={soundOff} className="hdr-btn hdr-sound">{soundOff ? '🔇' : '🔊'}</button>
                 </div>
               </div>
-
-              {/* NAVIGATION TABS (Shown when not on Home screen) */}
               {mode !== 'home' && (
-                <div className="game-nav max-w-7xl mx-auto flex items-center justify-between gap-2 mt-1 pt-1 border-t border-black/5">
-                  <div className="game-nav-tabs flex items-center gap-1.5">
-                    <button
-                      onClick={() => { setMode('story'); playSound('click'); }}
-                      className={`px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 transition ${
-                        mode === 'story' ? currentUiTheme.navActive : currentUiTheme.navInactive
-                      }`}
-                    >
-                      <i className="fa-solid fa-store"></i> {tr('serve')}
-                    </button>
-                    <button
-                      onClick={() => { setMode('challenge'); playSound('click'); }}
-                      className={`px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 transition ${
-                        mode === 'challenge' ? currentUiTheme.navActive : currentUiTheme.navInactive
-                      }`}
-                    >
-                      <i className="fa-solid fa-basket-shopping"></i> {tr('picnic')}
-                    </button>
-                    <button
-                      onClick={() => { setMode('decorator'); playSound('click'); }}
-                      className={`px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 transition ${
-                        mode === 'decorator' ? currentUiTheme.navActive : currentUiTheme.navInactive
-                      }`}
-                    >
-                      <i className="fa-solid fa-paint-roller"></i> {tr('decorate')}
-                    </button>
-                    <button
-                      onClick={() => { setMode('dashboard'); playSound('click'); }}
-                      className={`px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 transition ${
-                        mode === 'dashboard' ? currentUiTheme.navActive : currentUiTheme.navInactive
-                      }`}
-                    >
-                      <i className="fa-solid fa-chart-line"></i> {tr('progress')}
-                    </button>
-                  </div>
-
-                  {/* STALL QUICK SELECTOR */}
-                  <div className="game-stalls flex items-center gap-1 bg-black/5 p-0.5 rounded-lg">
-                    {Object.values(SHOPS).map(s => (
-                      <button
-                        key={s.id}
-                        onClick={() => { resetCurrentOrder(); setChallengeBasket([]); setCurrentShopId(s.id); playSound('click'); }}
-                        title={localShop(language, s)}
-                        className={`px-2 py-0.5 rounded-md text-xs font-bold flex items-center gap-1 transition ${
-                          currentShopId === s.id ? 'bg-amber-500 text-white shadow-2xs' : 'opacity-70 hover:opacity-100'
-                        }`}
-                      >
-                        <i className={`fa-solid ${s.icon}`}></i>
-                        <span className="hidden md:inline">{localShop(language, s).split(' ')[0]}</span>
+                <nav className="hdr-nav game-nav">
+                  <div className="game-nav-tabs hdr-tabs">
+                    {tabs.map(tb => (
+                      <button key={tb.id} type="button" onClick={() => { setMode(tb.id); playSound('click'); }}
+                        className={`${mode === tb.id ? currentUiTheme.navActive : currentUiTheme.navInactive} hdr-tab`} aria-current={mode === tb.id ? 'page' : undefined}>
+                        <i className={`fa-solid ${tb.icon}`} aria-hidden="true"></i><span>{tb.label}</span>
                       </button>
                     ))}
                   </div>
-                </div>
+                  <div className="game-stalls hdr-stalls">
+                    {Object.values(SHOPS).map(s => (
+                      <button key={s.id} type="button" onClick={() => { resetCurrentOrder(); setChallengeBasket([]); setCurrentShopId(s.id); playSound('click'); }}
+                        title={localShop(language, s)} aria-label={localShop(language, s)} aria-pressed={currentShopId === s.id}
+                        className={`hdr-stall ${currentShopId === s.id ? 'is-on' : ''}`}>
+                        <i className={`fa-solid ${s.icon}`} aria-hidden="true"></i>
+                      </button>
+                    ))}
+                  </div>
+                </nav>
               )}
             </header>
 
-            {/* MAIN CONTAINER */}
-            <main className="game-main max-w-6xl mx-auto px-4 py-3 flex-1 w-full flex flex-col justify-between overflow-hidden">
-              {/* NOTIFICATION TOAST */}
+            <main className="app-main game-main">
+              {/* The message floats over the screen rather than pushing it down. */}
               {message && (
-                <div role="status" aria-live="polite" className={`p-2.5 rounded-2xl border font-bold flex items-center justify-between text-xs shadow-sm mb-2 shrink-0 ${
-                  message.type === 'success' ? 'bg-emerald-500 text-white border-emerald-400' : 'bg-rose-500 text-white border-rose-400'
-                }`}>
-                  <div className="flex items-center gap-2">
-                    <span>{message.type === 'success' ? '🎉' : '💡'}</span>
-                    <p>{message.text}</p>
-                  </div>
-                  <button onClick={() => setMessage(null)} aria-label={tr('close')} className="opacity-80 hover:opacity-100">✕</button>
+                <div role="status" aria-live="polite" className={`app-toast ${message.type === 'success' ? 'bg-emerald-500 border-emerald-400' : 'bg-rose-500 border-rose-400'}`}>
+                  <span aria-hidden="true">{message.type === 'success' ? '🎉' : '💡'}</span>
+                  <p>{message.text}</p>
+                  <button type="button" onClick={() => setMessage(null)} aria-label={tr('close')}>✕</button>
                 </div>
               )}
               <CoinBurst play={burst} />
-              {mode === 'story' && completing && <button onClick={handleNextCustomer} className="w-full rounded-2xl bg-emerald-600 text-white p-3 font-extrabold mb-2">{tr('nextCustomer')} →</button>}
 
-              {}
-              {/* HOME SETUP PAGE */}
               {mode === 'home' && <HomeSetup
                 track={track} setTrack={(value) => { resetCurrentOrder(); setTrack(value); setLevel(1); }}
                 uiTheme={uiTheme} setUiTheme={setUiTheme}
@@ -425,534 +377,256 @@ function MainApp() {
                 resume={storyStep !== 'order' || basket.length > 0 || Boolean(userAnswer) || completing}
                 onStart={() => { playSound('success'); setMode('story'); }}
               />}
-              {/* STORY MODE WITH 3-STEP WORKFLOW */}
+
               {mode === 'story' && (
-                <div className="game-story flex-1 flex flex-col justify-between space-y-3 overflow-hidden min-h-0">
-                  
-                  {/* STEPPER PROGRESS BAR */}
-                  <div className={`game-steps grid ${needsShelves ? 'grid-cols-3' : 'grid-cols-2'} gap-2 shrink-0`}>
-                    <button
-                      onClick={() => { if (!completing) setStoryStep('order'); playSound('click'); }}
-                      className={`p-2 rounded-2xl border flex items-center justify-center gap-2 text-xs transition ${
-                        activeStep === 'order' ? currentUiTheme.stepActive : 'bg-black/5 text-slate-600 border-black/10'
-                      }`}
-                    >
-                      <span className="w-5 h-5 rounded-full bg-black/20 flex items-center justify-center text-[10px]">1</span>
-                      <span className="font-bold">{tr('question')}</span>
-                    </button>
-
-                    {needsShelves && <button
-                      onClick={() => { setStoryStep('shelves'); playSound('click'); }}
-                      className={`p-2 rounded-2xl border flex items-center justify-center gap-2 text-xs transition ${
-                        storyStep === 'shelves' ? currentUiTheme.stepActive : 'bg-black/5 text-slate-600 border-black/10'
-                      }`}
-                    >
-                      <span className="w-5 h-5 rounded-full bg-black/20 flex items-center justify-center text-[10px]">2</span>
-                      <span className="font-bold">{tr('shelves')}</span>
-                    </button>}
-
-                    <button
-                      onClick={() => { if (!completing) setStoryStep('payment'); playSound('click'); }}
-                      className={`p-2 rounded-2xl border flex items-center justify-center gap-2 text-xs transition ${
-                        activeStep === 'payment' ? currentUiTheme.stepActive : 'bg-black/5 text-slate-600 border-black/10'
-                      }`}
-                    >
-                      <span className="w-5 h-5 rounded-full bg-black/20 flex items-center justify-center text-[10px]">{needsShelves ? 3 : 2}</span>
-                      <span className="font-bold">{tr('payment')}</span>
-                    </button>
+                <div className="story game-story">
+                  <div className={`game-steps steps ${needsShelves ? 'is-three' : ''}`}>
+                    <button type="button" onClick={() => { if (!completing) setStoryStep('order'); playSound('click'); }}
+                      className={`step border ${activeStep === 'order' ? currentUiTheme.stepActive : 'step-off'}`}><span className="step-n">1</span><span>{tr('question')}</span></button>
+                    {needsShelves && <button type="button" onClick={() => { setStoryStep('shelves'); playSound('click'); }}
+                      className={`step border ${storyStep === 'shelves' ? currentUiTheme.stepActive : 'step-off'}`}><span className="step-n">2</span><span>{tr('shelves')}</span></button>}
+                    <button type="button" onClick={() => { if (!completing) setStoryStep('payment'); playSound('click'); }}
+                      className={`step border ${activeStep === 'payment' ? currentUiTheme.stepActive : 'step-off'}`}><span className="step-n">{needsShelves ? 3 : 2}</span><span>{tr('payment')}</span></button>
                   </div>
 
-                  {/* SECTION 1: THE QUESTION & CUSTOMER ORDER */}
                   {activeStep === 'order' && (
-                    <div className={`${currentUiTheme.cardBg} game-panel p-5 rounded-3xl border flex-1 flex flex-col justify-between overflow-y-auto custom-scrollbar shadow-sm`}>
-                      <div className="space-y-4">
-                        {/* CUSTOMER HEADER */}
-                        <div className="flex items-center justify-between border-b pb-3">
-                          <div className="flex items-center gap-3">
-                            <div className={`customer-portrait mood-${mood}`}>
-                              <Art kind="character" id={customerCharacter.id} extra={mood} emoji={currentCustomer.avatar} size={96} label={localCustomerName(language, customerIndex, currentCustomer)} eager />
-                              <DhoniSail play={sail} />
-                            </div>
-                            <div>
-                              <span className="text-[10px] font-bold uppercase tracking-wider text-amber-700">
-                                {tr('customer')} #{customerIndex + 1} • {localShop(language, activeShop)}
-                              </span>
-                              <h3 className="text-lg font-extrabold font-display">{localCustomerName(language, customerIndex, currentCustomer)}</h3>
-                              <p className="text-xs opacity-75">{localCustomerStory(language, customerIndex, currentCustomer)}</p>
-                            </div>
-                          </div>
-                          <span className="text-xs bg-amber-500/20 text-amber-900 px-3 py-1 rounded-full font-bold">
-                            {tr('level')} {level} {tr('mission')}
-                          </span>
+                    <section className={`${currentUiTheme.cardBg} game-panel panel border panel-order`}>
+                      <div className="order-head">
+                        <div className={`customer-portrait mood-${mood}`}>
+                          <Art kind="character" id={customerCharacter.id} extra={mood} emoji={currentCustomer.avatar} size={96} label={localCustomerName(language, customerIndex, currentCustomer)} eager />
+                          <DhoniSail play={sail} />
                         </div>
-
-                        {/* SPEECH BUBBLE QUESTION BOX */}
-                        <div className={`${currentUiTheme.dialogueBg} p-4 rounded-2xl border text-slate-900 space-y-2`}>
-                          <div className="text-xs font-bold uppercase text-amber-800 flex items-center gap-1.5">
-                            <i className="fa-solid fa-comment-dots"></i> {tr('orderPrompt')}
-                          </div>
-                          <p className="text-base font-extrabold leading-relaxed">
-                            "{localMission(language, currentMission)}"
-                          </p>
+                        <div className="order-who">
+                          <span className="order-meta">{tr('customer')} #{customerIndex + 1} · {localShop(language, activeShop)}</span>
+                          <h3 className="font-display">{localCustomerName(language, customerIndex, currentCustomer)}</h3>
+                          <p className="order-story">{localCustomerStory(language, customerIndex, currentCustomer)}</p>
                         </div>
-
-                        {/* SKILL / HINT HELPER */}
-                        <div className="flex flex-col sm:flex-row gap-3 items-stretch justify-between">
-                          <div className="flex items-center gap-2 text-xs opacity-80 bg-black/5 p-3 rounded-2xl border border-black/5 flex-1">
-                            <i className="fa-solid fa-graduation-cap text-amber-500 text-base"></i>
-                            <div>
-                              <div className="font-bold">{tr('curriculum')}</div>
-                              <div>{localSkill(language, currentMission.skillName)}</div>
-                            </div>
-                          </div>
-
-                          <button
-                            onClick={() => {
-                              playSound('hint');
-                              setHintLevel(prev => Math.min(prev + 1, missionHints.length));
-                              setStats(s => ({ ...s, hintsRequested: s.hintsRequested + 1 }));
-                            }}
-                            className="text-xs bg-amber-500/20 text-amber-900 px-4 py-2 rounded-2xl font-bold hover:bg-amber-500/30 transition flex items-center gap-2 justify-center"
-                          >
-                            <span>💡 {tr('hint')} ({hintLevel}/{missionHints.length})</span>
-                          </button>
-                        </div>
-
-                        {/* HINTS DISPLAY */}
-                        {hintLevel > 0 && (
-                          <div className="space-y-1.5 pt-1">
-                            {missionHints.slice(0, hintLevel).map((h, idx) => (
-                              <div key={idx} className="p-2.5 bg-amber-500/10 border border-amber-500/20 rounded-xl text-xs font-medium text-amber-900 flex items-center gap-2">
-                                <span className="font-bold">{tr('hint')} {idx + 1}:</span>
-                                <span>{h}</span>
-                              </div>
-                            ))}
-                          </div>
-                        )}
+                        <span className="order-level">{tr('level')} {level}</span>
                       </div>
-
-                      <div className="story-scene rounded-2xl bg-gradient-to-r from-amber-100 to-emerald-100 p-2" aria-label={tr('myStall')}>
+                      <div className={`${currentUiTheme.dialogueBg} bubble border`}>
+                        <div className="bubble-label"><i className="fa-solid fa-comment-dots" aria-hidden="true"></i> {tr('orderPrompt')}</div>
+                        <p className="bubble-text">“{localMission(language, currentMission)}”</p>
+                      </div>
+                      <div className="skill-row">
+                        <div className="skill" title={localSkill(language, currentMission.skillName)}>
+                          <i className="fa-solid fa-graduation-cap" aria-hidden="true"></i>
+                          <span><b>{tr('curriculum')}</b> {localSkill(language, currentMission.skillName)}</span>
+                        </div>
+                        <button type="button" className="hint-btn" onClick={() => { playSound('hint'); setHintLevel(prev => Math.min(prev + 1, missionHints.length)); setStats(s => ({ ...s, hintsRequested: s.hintsRequested + 1 })); }}
+                          disabled={hintLevel >= missionHints.length}>💡 {tr('hint')} ({hintLevel}/{missionHints.length})</button>
+                      </div>
+                      {latestHint && <div className="hint-line" aria-live="polite"><b>{tr('hint')} {hintLevel}:</b> {latestHint}</div>}
+                      <div className="story-scene scene" aria-label={tr('myStall')}>
                         <StallView shop={activeShop} equipped={equipped} avatar={selectedAvatarObj} label={localShop(language, activeShop)} localUpgrade={(u) => localUpgrade(language, u)} compact />
                       </div>
-
-                      {/* STEP 1 NAVIGATION BUTTON */}
-                      <div className="game-actions pt-4 border-t mt-4">
-                        <button
-                          onClick={() => { playSound('click'); setStoryStep(needsShelves ? 'shelves' : 'payment'); }}
-                          className={`w-full py-3 rounded-2xl font-extrabold font-display text-base tracking-wide shadow-md transition transform active:scale-98 flex items-center justify-center gap-2 ${currentUiTheme.btnPrimary}`}
-                        >
-                          <span>{tr(needsShelves ? 'toShelves' : 'toPayment')}</span>
-                          <i className="fa-solid fa-arrow-right"></i>
-                        </button>
+                      <div className="game-actions actions">
+                        <button type="button" onClick={() => { playSound('click'); setStoryStep(needsShelves ? 'shelves' : 'payment'); }}
+                          className={`act act-main ${currentUiTheme.btnPrimary}`}><span>{tr(needsShelves ? 'toShelves' : 'toPayment')}</span> <i className="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
                       </div>
-                    </div>
+                    </section>
                   )}
 
-                  {/* SECTION 2: SELECTING FROM SHELVES */}
                   {needsShelves && storyStep === 'shelves' && (
-                    <div className={`${currentUiTheme.cardBg} game-panel p-4 rounded-3xl border flex-1 flex flex-col justify-between overflow-y-auto custom-scrollbar shadow-sm`}>
-                      <div className="space-y-3">
-                        <div className="flex items-center justify-between border-b pb-2">
-                          <div>
-                            <span className="text-xs font-bold uppercase text-amber-700">{tr('step2')}</span>
-                            <h3 className="text-base font-extrabold font-display"><span className="shelves-title-full">{tr('shelvesTitle')}</span><span className="shelves-title-mobile">{tr('shelves')}</span></h3>
-                          </div>
-                          <div className="game-shelves-question text-xs bg-black/5 px-3 py-1 rounded-full font-bold" title={localMission(language, currentMission)}>
-                            {currentMission.type === 'count_items' ? `${currentMission.targetQty} × ${localProduct(language, currentMission.item)}` : `${tr('question')}: ${localMission(language, currentMission)}`}
-                          </div>
+                    <section className={`${currentUiTheme.cardBg} game-panel panel border panel-shelves`}>
+                      <div className="panel-head">
+                        <div><span className="panel-step">{tr('step2')}</span><h3 className="font-display">{tr('shelvesTitle')}</h3></div>
+                        <div className="order-pill" title={localMission(language, currentMission)}>{currentMission.targetQty} × {localProduct(language, currentMission.item)}</div>
+                      </div>
+                      <div className={`${currentUiTheme.rackBg} game-shelf shelf border`}>
+                        {activeShop.products.map(p => (
+                          <button key={p.id} type="button" onClick={() => handleAddToBasket(p)} className={`${currentUiTheme.itemCard} game-product product border`}>
+                            <Art kind="product" id={p.id} emoji={p.icon} size={56} />
+                            <span className="product-name">{localProduct(language, p)}</span>
+                            <span className="product-price">MVR {p.price.toFixed(2)}</span>
+                          </button>
+                        ))}
+                      </div>
+                      {/* The counting tray is the basket: tap an item in it to take it back out. */}
+                      <div className={`${currentUiTheme.basketBg} game-tray game-basket tray-box border`}>
+                        <div className="tray-head">
+                          {ART.basketStates ? <img className="basket-art" src={basketUrl(basketState(basket.length, currentMission.targetQty || 6, ART.basketStates), 128)} alt="" width="44" height="44" /> : <span aria-hidden="true">🧺</span>}
+                          <span className="tray-title">{tr('packed')}</span>
+                          <span className="tray-count-label">{basket.length} / {currentMission.targetQty} {tr('selected')}</span>
+                          {basket.length > 0 && <button type="button" onClick={() => setBasket([])} className="tray-clear">{tr('clear')}</button>}
                         </div>
-
-                        {/* PRODUCT SHELF GRID */}
-                        <div className={`${currentUiTheme.rackBg} game-shelf p-3 rounded-2xl border grid grid-cols-2 sm:grid-cols-3 gap-2.5`}>
-                          {activeShop.products.map(p => (
-                            <button
-                              key={p.id}
-                              onClick={() => handleAddToBasket(p)}
-                              className={`${currentUiTheme.itemCard} game-product p-2.5 rounded-2xl border text-start transition transform active:scale-95 flex items-center gap-3 shadow-2xs hover:shadow-sm`}
-                            >
-                              <Art kind="product" id={p.id} emoji={p.icon} size={56} />
-                              <div>
-                                <div className="font-bold text-xs leading-tight">{localProduct(language, p)}</div>
-                                <div className="text-xs text-amber-600 dark:text-amber-400 font-extrabold">MVR {p.price.toFixed(2)}</div>
-                              </div>
-                            </button>
-                          ))}
-                        </div>
-
-                        {/* VISUAL 10-FRAME COUNTING TRAY FOR EXPLORER TRACK */}
-                        {currentMission.type === 'count_items' && (
-                          <div className="game-tray bg-black/5 p-3 rounded-2xl border border-black/5">
-                            <div className="text-xs font-bold uppercase text-amber-700 dark:text-amber-300 mb-1.5 flex justify-between">
-                              <span>{tr('tray')}</span>
-                              <span>{basket.length} / {currentMission.targetQty} {tr('selected')}</span>
-                            </div>
-                            <div className="grid grid-cols-5 sm:grid-cols-10 gap-1.5">
-                              {Array.from({ length: Math.max(10, currentMission.targetQty) }).map((_, idx) => (
-                                <div
-                                  key={idx}
-                                  className={`h-10 rounded-xl border-2 border-dashed flex items-center justify-center text-lg ${
-                                    basket[idx] ? 'bg-amber-400/20 border-amber-500' : 'border-black/20 bg-black/5'
-                                  }`}
-                                >
-                                  {basket[idx] ? <Art kind="product" id={basket[idx].id} emoji={basket[idx].icon} size={34} /> : ''}
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-                        )}
-
-                        {/* BASKET DISPLAY */}
-                        <div className={`${currentUiTheme.basketBg} game-basket p-3 rounded-2xl border`}>
-                          <div className="flex items-center justify-between mb-1.5">
-                            <span className="font-bold text-xs uppercase tracking-wider flex items-center gap-1.5">
-                              {ART.basketStates ? <img className="basket-art" src={basketUrl(basketState(basket.length, currentMission.targetQty || 6, ART.basketStates), 128)} alt="" width="44" height="44" /> : <i className="fa-solid fa-basket-shopping text-amber-500"></i>} {tr('packed')} ({basket.length})
-                            </span>
-                            {basket.length > 0 && (
-                              <button onClick={() => setBasket([])} className="text-xs text-rose-500 hover:underline font-bold">
-                                {tr('clear')}
-                              </button>
-                            )}
-                          </div>
-
-                          {basket.length === 0 ? (
-                            <p className="text-xs text-center py-2 opacity-50 italic">{tr('emptyBasket')}</p>
-                          ) : (
-                            <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto custom-scrollbar">
-                              {basket.map((item, idx) => (
-                                <button type="button" aria-label={`${tr('remove')} ${localProduct(language, item)}`}
-                                  key={idx}
-                                  onClick={() => handleRemoveFromBasket(idx)}
-                                  className="bg-white dark:bg-slate-800 border border-amber-300 px-2 py-1 min-h-10 rounded-xl text-xs font-bold flex items-center gap-1 cursor-pointer hover:bg-rose-50"
-                                >
-                                  <Art kind="product" id={item.id} emoji={item.icon} size={32} />
-                                  <span>{localProduct(language, item)}</span>
-                                  <span className="text-rose-500 ms-1">✕</span>
+                        <div className="tray-cells" style={{ '--cells': MAX_TRAY }}>
+                          {Array.from({ length: MAX_TRAY }).map((_, idx) => {
+                            const item = basket[idx];
+                            const more = idx === MAX_TRAY - 1 && basket.length > MAX_TRAY ? basket.length - MAX_TRAY + 1 : 0;
+                            return item
+                              ? <button key={idx} type="button" className="tray-cell is-full" onClick={() => handleRemoveFromBasket(idx)} aria-label={`${tr('remove')} ${localProduct(language, item)}`}>
+                                  <Art kind="product" id={item.id} emoji={item.icon} size={34} />{more > 0 && <span className="tray-more">+{more}</span>}
                                 </button>
-                              ))}
-                            </div>
-                          )}
+                              : <span key={idx} className="tray-cell" aria-hidden="true" />;
+                          })}
                         </div>
+                        {basket.length === 0 && <p className="tray-empty">{tr('emptyBasket')}</p>}
                       </div>
-
-                      {/* STEP 2 NAVIGATION BUTTONS */}
-                      <div className="game-actions flex gap-2 pt-3 border-t mt-3">
-                        <button
-                          onClick={() => { playSound('click'); setStoryStep('order'); }}
-                          className={`w-1/3 py-2.5 rounded-2xl font-bold text-xs ${currentUiTheme.btnSecondary}`}
-                        >
-                          ⬅️ {tr('backQuestion')}
-                        </button>
-                        <button
-                          onClick={() => { playSound('click'); setStoryStep('payment'); }}
-                          className={`w-2/3 py-2.5 rounded-2xl font-extrabold font-display text-sm shadow-md transition ${currentUiTheme.btnPrimary}`}
-                        >
-                          {tr('toPayment')} ➡️
-                        </button>
+                      <div className="game-actions actions">
+                        <button type="button" onClick={() => { playSound('click'); setStoryStep('order'); }} className={`act act-back ${currentUiTheme.btnSecondary}`}>{tr('backQuestion')}</button>
+                        <button type="button" onClick={() => { playSound('click'); setStoryStep('payment'); }} className={`act act-main ${currentUiTheme.btnPrimary}`}>{tr('toPayment')} <i className="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
                       </div>
-                    </div>
+                    </section>
                   )}
 
-                  {/* SECTION 3: PAYMENT & CALCULATION RESULT */}
                   {storyStep === 'payment' && (
-                    <div className={`${currentUiTheme.cardBg} game-panel game-payment p-5 rounded-3xl border flex-1 flex flex-col justify-between overflow-y-auto custom-scrollbar shadow-sm`}>
-                      <div className="space-y-4">
-                        <div className="flex items-center justify-between border-b pb-2">
-                          <div>
-                            <span className="text-xs font-bold uppercase text-amber-700">{needsShelves ? tr('step3') : tr('step2of2')}</span>
-                            <h3 className="text-base font-extrabold font-display"><span className="game-payment-title-full">{tr('checkoutFull')}</span><span className="game-payment-title-mobile">{tr('checkout')}</span></h3>
-                          </div>
-                          <div className="game-question text-xs bg-amber-500/20 text-amber-900 px-3 py-1 rounded-full font-bold">
-                            {tr('question')}: "{localMission(language, currentMission)}"
-                          </div>
+                    <section className={`${currentUiTheme.cardBg} game-panel game-payment panel border panel-pay`}>
+                      <div className="panel-head">
+                        <div><span className="panel-step">{needsShelves ? tr('step3') : tr('step2of2')}</span><h3 className="font-display">{tr('checkout')}</h3></div>
+                        <QuestionPill text={localMission(language, currentMission)} label={tr('question')} />
+                      </div>
+                      {currentMission.type === 'count_items' ? (
+                        <div className="count-checkout">
+                          {ART.basketStates ? <img className="basket-art basket-big" src={basketUrl(basketState(basket.length, currentMission.targetQty || 6, ART.basketStates), 256)} alt="" width="120" height="120" /> : <div className="text-4xl">🧺</div>}
+                          <h4>{tr('handBasket')}</h4>
+                          <ul className="checkout-items" aria-label={tr('selectedItems')}>
+                            {basket.slice(0, 12).map((item, index) => (
+                              <li key={`${item.id}-${index}`} className="checkout-item" aria-label={localProduct(language, item)} title={localProduct(language, item)}>
+                                <Art kind="product" id={item.id} emoji={item.icon} size={40} />
+                              </li>
+                            ))}
+                            {basket.length > 12 && <li className="checkout-item checkout-more">+{basket.length - 12}</li>}
+                          </ul>
+                          <p className="checkout-line">{tr('packedIntro')} <strong>{basket.length} {localProduct(language, currentMission.item)}</strong> {tr('packedOutro')} {localCustomerName(language, customerIndex, currentCustomer)} · {tr('basketTotal')} MVR {basket.reduce((s, i) => s + i.price, 0).toFixed(2)}</p>
                         </div>
-
-                        {/* ORDER SUMMARY */}
-                        {currentMission.type === 'count_items' && (
-                          <div className="game-summary bg-black/5 p-3 rounded-2xl border border-black/5 flex items-center justify-between text-xs font-bold">
-                            <div className="flex items-center gap-2">
-                              <span>📦 {tr('selectedItems')}</span>
-                              <span>{basket.length} {tr('itemsInBasket')}</span>
-                            </div>
-                            <div>
-                              <span>{tr('basketTotal')} MVR {basket.reduce((s, i) => s + i.price, 0).toFixed(2)}</span>
-                            </div>
-                          </div>
-                        )}
-
-                        {/* KEYPAD OR COUNT CONFIRMATION */}
-                        {currentMission.type === 'count_items' ? (
-                          <div className="p-6 bg-amber-500/10 border border-amber-500/30 rounded-3xl text-center space-y-3">
-                            {ART.basketStates ? <img className="basket-art mx-auto" src={basketUrl(basketState(basket.length, currentMission.targetQty || 6, ART.basketStates), 256)} alt="" width="120" height="120" /> : <div className="text-4xl">🧺</div>}
-                            <h4 className="font-extrabold text-base">{tr('handBasket')}</h4>
-                            <ul className="checkout-items flex flex-wrap justify-center gap-2 max-w-md mx-auto" aria-label={tr('selectedItems')}>
-                              {basket.map((item, index) => (
-                                <li key={`${item.id}-${index}`} className="checkout-item w-12 h-12 rounded-xl bg-white border border-amber-300 shadow-sm flex items-center justify-center text-2xl" aria-label={localProduct(language, item)} title={localProduct(language, item)}>
-                                  <Art kind="product" id={item.id} emoji={item.icon} size={40} />
-                                </li>
-                              ))}
-                            </ul>
-                            <p className="text-xs opacity-80 max-w-md mx-auto">
-                              {tr('packedIntro')} <strong>{basket.length} {localProduct(language, currentMission.item)}</strong> {tr('packedOutro')} {localCustomerName(language, customerIndex, currentCustomer)}.
-                            </p>
-                          </div>
-                        ) : (
-                          <>
-                          {manipulative && <details className="manip-panel" open>
-                            <summary>✋ {tr('helper')}: {tr({ drawer: 'drawerTitle', scale: 'scaleTitle', slices: 'slicesTitle', 'trays-fill': 'traysTitle', 'trays-share': 'traysTitle' }[manipulative])}</summary>
+                      ) : (
+                        <div className={`pay-body ${manipulative ? 'has-manip' : ''} view-${payView}`}>
+                          {manipulative && <div className="pay-switch" role="tablist">
+                            <button type="button" role="tab" aria-selected={payView === 'hands'} className={payView === 'hands' ? 'is-on' : ''} onClick={() => setPayView('hands')}>✋ {tr('handsOn')}</button>
+                            <button type="button" role="tab" aria-selected={payView === 'keypad'} className={payView === 'keypad' ? 'is-on' : ''} onClick={() => setPayView('keypad')}>🔢 {tr('keypadTab')}{userAnswer ? ` · ${userAnswer}` : ''}</button>
+                          </div>}
+                          {manipulative && <div className="pay-hands manip-panel">
+                            <div className="manip-title">✋ {tr('helper')}: {tr({ drawer: 'drawerTitle', scale: 'scaleTitle', slices: 'slicesTitle', 'trays-fill': 'traysTitle', 'trays-share': 'traysTitle' }[manipulative])}</div>
                             {manipulative === 'drawer' && <CashDrawer key={customerIndex} price={currentMission.params.price} paid={currentMission.params.paid} tr={tr}
-                              onExact={(v) => { applyManipulativeAnswer(v); }} onMiss={(text) => { playSound('hint'); setMood('thinking'); setMessage({ type: 'error', text }); }} />}
+                              onExact={(v) => applyManipulativeAnswer(v)} onMiss={(text) => { playSound('hint'); setMood('thinking'); setMessage({ type: 'error', text }); }} />}
                             {manipulative === 'scale' && <MarketScale key={customerIndex} kg={currentMission.params.kg} rate={currentMission.params.rate} item={manipItem} tr={tr} />}
                             {manipulative === 'slices' && <SliceBoard key={customerIndex} num={currentMission.params.num} den={currentMission.params.den} total={currentMission.params.total} tr={tr} onUse={applyManipulativeAnswer} />}
                             {manipulative === 'trays-fill' && <ShareTrays key={customerIndex} mode="fill" groups={currentMission.params.groups} per={currentMission.params.per} item={manipItem} tr={tr} onUse={applyManipulativeAnswer} />}
                             {manipulative === 'trays-share' && <ShareTrays key={customerIndex} mode="share" groups={currentMission.params.groups} total={currentMission.params.total} item={manipItem} tr={tr} onUse={applyManipulativeAnswer} />}
-                          </details>}
-                          <div className={`${currentUiTheme.keypadBg} game-keypad p-4 rounded-2xl border space-y-3`}>
-                            <div className="text-xs font-bold uppercase text-amber-700 dark:text-amber-300">
-                              {tr('enterAnswer')}
-                            </div>
-
-                            <div className="flex flex-col sm:flex-row gap-4 items-center">
-                              {/* DISPLAY FIELD */}
-                              <div className="w-full sm:w-1/2">
-                                <div className="bg-white dark:bg-slate-900 border-2 border-amber-400 p-3 rounded-2xl text-right font-mono text-3xl font-extrabold tracking-wider shadow-inner text-amber-700 min-h-[60px] flex items-center justify-end">
-                                  {userAnswer || '0'}
-                                </div>
-                              </div>
-
-                              {/* KEYPAD GRID */}
-                              <div className="w-full sm:w-1/2 grid grid-cols-4 gap-1.5">
-                                {['7','8','9','DEL','4','5','6','CLEAR','1','2','3','.','0'].map(k => (
-                                  <button
-                                    key={k}
-                                    onClick={() => handleKeypadPress(k)}
-                                    className={`${currentUiTheme.keypadKey} p-2 rounded-xl font-bold text-sm border transition active:scale-95 ${
-                                      k === 'DEL' || k === 'CLEAR' ? 'text-xs text-rose-500 font-extrabold' : ''
-                                    } ${k === '0' ? 'col-span-2' : ''}`}
-                                  >
-                                    {k}
-                                  </button>
-                                ))}
-                              </div>
-                            </div>
-                          </div>
-                          </>
-                        )}
+                          </div>}
+                          <div className="pay-keys">{keypad}</div>
+                        </div>
+                      )}
+                      <div className="game-actions actions">
+                        <button type="button" onClick={() => { playSound('click'); setStoryStep(needsShelves ? 'shelves' : 'order'); }} className={`act act-back ${currentUiTheme.btnSecondary}`}>{tr(needsShelves ? 'backShelves' : 'backQuestion')}</button>
+                        {completing
+                          ? <button type="button" onClick={handleNextCustomer} className="act act-main act-next">{tr('nextCustomer')} <i className="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+                          : <button type="button" onClick={handleVerifyAnswer} className={`act act-main ${currentUiTheme.btnPrimary}`}>{tr('checkAnswer')} ✨</button>}
                       </div>
-
-                      {/* STEP 3 SUBMIT BUTTON */}
-                      <div className="game-actions flex gap-2 pt-4 border-t mt-3">
-                        <button
-                          onClick={() => { playSound('click'); setStoryStep(needsShelves ? 'shelves' : 'order'); }}
-                          className={`w-1/3 py-3 rounded-2xl font-bold text-xs ${currentUiTheme.btnSecondary}`}
-                        >
-                          ⬅️ {tr(needsShelves ? 'backShelves' : 'backQuestion')}
-                        </button>
-                        <button
-                          onClick={handleVerifyAnswer}
-                          disabled={completing}
-                          className={`w-2/3 py-3 rounded-2xl font-extrabold font-display text-base tracking-wide shadow-lg transition transform active:scale-98 ${currentUiTheme.btnPrimary}`}
-                        >
-                          {tr('checkAnswer')} ✨
-                        </button>
-                      </div>
-                    </div>
+                    </section>
                   )}
-
                 </div>
               )}
 
-              {}
-              {/* OTHER GAME MODES */}
               {mode === 'challenge' && (
-                <div className={`${currentUiTheme.cardBg} p-5 rounded-3xl border flex-1 flex flex-col justify-between max-w-4xl mx-auto w-full overflow-y-auto custom-scrollbar shadow-sm`}>
-                  <div className="space-y-3">
-                    <div className="flex items-center gap-3 border-b pb-3">
-                      <div className="w-10 h-10 rounded-2xl bg-amber-500 text-white flex items-center justify-center text-xl font-bold">
-                        🧺
-                      </div>
-                      <div>
-                        <h2 className="text-lg font-extrabold font-display">{tr('picnicTitle')}</h2>
-                        <p className="text-xs opacity-75">{challengeGoal}</p>
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                      {activeShop.products.map(p => (
-                        <button
-                          key={p.id}
-                          onClick={() => setChallengeBasket(prev => [...prev, p])}
-                          className={`${currentUiTheme.itemCard} p-2.5 rounded-2xl border text-start transition flex items-center gap-2`}
-                        >
-                          <Art kind="product" id={p.id} emoji={p.icon} size={48} />
-                          <div>
-                            <div className="font-bold text-xs leading-tight">{localProduct(language, p)}</div>
-                            <div className="text-xs text-amber-600 font-extrabold">MVR {p.price.toFixed(2)}</div>
-                          </div>
+                <section className={`${currentUiTheme.cardBg} panel panel-wide border panel-picnic`}>
+                  <div className="panel-head">
+                    <div className="panel-title-icon"><span aria-hidden="true">🧺</span><div><h2 className="font-display">{tr('picnicTitle')}</h2><p>{challengeGoal}</p></div></div>
+                  </div>
+                  <div className={`${currentUiTheme.rackBg} shelf border`}>
+                    {activeShop.products.map(p => (
+                      <button key={p.id} type="button" onClick={() => setChallengeBasket(prev => [...prev, p])} className={`${currentUiTheme.itemCard} product border`}>
+                        <Art kind="product" id={p.id} emoji={p.icon} size={56} />
+                        <span className="product-name">{localProduct(language, p)}</span>
+                        <span className="product-price">MVR {p.price.toFixed(2)}</span>
+                      </button>
+                    ))}
+                  </div>
+                  <div className="tray-box picnic-basket border">
+                    <div className="tray-head"><span className="tray-title">{tr('picnicItems')}</span><span className="tray-count-label">{tr('total')} MVR {challengeBasket.reduce((s, i) => s + i.price, 0).toFixed(2)}</span>
+                      {challengeBasket.length > 0 && <button type="button" onClick={() => setChallengeBasket([])} className="tray-clear">{tr('clear')}</button>}</div>
+                    <div className="chips">
+                      {challengeBasket.slice(0, 6).map((item, idx) => (
+                        <button key={idx} type="button" onClick={() => setChallengeBasket(prev => prev.filter((_, i) => i !== idx))} className="chip" aria-label={`${tr('remove')} ${localProduct(language, item)}`}>
+                          <Art kind="product" id={item.id} emoji={item.icon} size={32} /><span>{localProduct(language, item)}</span><span className="chip-x">✕</span>
                         </button>
                       ))}
-                    </div>
-
-                    <div className="bg-black/5 p-3 rounded-2xl border border-black/5">
-                      <div className="flex items-center justify-between mb-1 text-xs">
-                        <span className="font-bold uppercase">{tr('picnicItems')}</span>
-                        <span className="font-bold text-amber-600">
-                          {tr('total')} MVR {challengeBasket.reduce((s, i) => s + i.price, 0).toFixed(2)}
-                        </span>
-                      </div>
-                      <div className="flex flex-wrap gap-1.5 max-h-20 overflow-y-auto custom-scrollbar">
-                        {challengeBasket.map((item, idx) => (
-                          <button type="button" aria-label={`${tr('remove')} ${localProduct(language, item)}`}
-                            key={idx}
-                            onClick={() => setChallengeBasket(prev => prev.filter((_, i) => i !== idx))}
-                            className="bg-white dark:bg-slate-800 px-2.5 py-1 min-h-10 rounded-xl border text-xs font-bold flex items-center gap-1 cursor-pointer"
-                          >
-                            <Art kind="product" id={item.id} emoji={item.icon} size={32} />
-                            <span>{localProduct(language, item)}</span>
-                            <span className="text-rose-500">✕</span>
-                          </button>
-                        ))}
-                      </div>
+                      {challengeBasket.length > 6 && <span className="chip chip-more">+{challengeBasket.length - 6}</span>}
                     </div>
                   </div>
-
-                  <button
-                    onClick={() => {
-                      const total = challengeBasket.reduce((sum, item) => sum + item.price, 0);
-                      const uniqueTypes = new Set(challengeBasket.map(i => i.id)).size;
-                      if (challengeBasket.length === challengeQuantity && uniqueTypes === challengeQuantity && total >= challengeMinimum && total <= challengeMaximum) {
-                        playSound('success');
-                        triggerConfetti();
-                        setCoins(c => c + 50);
-                        setMessage({ type: 'success', text: tr('picnicSuccess') });
-                        setChallengeBasket([]);
-                        setChallengeRound(round => round + 1);
-                      } else {
-                        playSound('hint');
-                        setMessage({ type: 'error', text: `${challengeGoal} ${tr('total')} MVR ${total.toFixed(2)}.` });
-                      }
-                    }}
-                    className={`w-full py-3 rounded-2xl font-extrabold font-display text-base ${currentUiTheme.btnPrimary} mt-2`}
-                  >
-                    {tr('submitPicnic')} 🧺
-                  </button>
-                </div>
+                  <div className="actions"><button type="button" onClick={submitPicnic} className={`act act-main ${currentUiTheme.btnPrimary}`}>{tr('submitPicnic')} 🧺</button></div>
+                </section>
               )}
 
               {mode === 'decorator' && (
-                <div className={`${currentUiTheme.cardBg} p-5 rounded-3xl border flex-1 max-w-4xl mx-auto w-full overflow-y-auto custom-scrollbar shadow-sm space-y-4`}>
-                  <div className="flex items-center justify-between border-b pb-3">
-                    <div>
-                      <h2 className="text-lg font-extrabold font-display">{tr('decoratorTitle')}</h2>
-                      <p className="text-xs opacity-75">{tr('decoratorLead')}</p>
-                    </div>
-                    <div className="font-bold text-amber-600 text-xs">
-                      🪙 {coins} {tr('coins')}
-                    </div>
+                <section className={`${currentUiTheme.cardBg} panel panel-wide border panel-decor`}>
+                  <div className="panel-head">
+                    <div><h2 className="font-display">{tr('decoratorTitle')}</h2><p>{tr('decoratorLead')}</p></div>
+                    <div className="panel-coins">🪙 {coins} {tr('coins')}</div>
                   </div>
-
-                  <div className="decorator-preview"><StallView shop={activeShop} equipped={equipped} avatar={selectedAvatarObj} label={tr('myStall')} localUpgrade={(u) => localUpgrade(language, u)} /></div>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                  <div className="decorator-preview scene"><StallView shop={activeShop} equipped={equipped} avatar={selectedAvatarObj} label={tr('myStall')} localUpgrade={(u) => localUpgrade(language, u)} /></div>
+                  <div className="upgrades">
                     {SHOP_UPGRADES.map(upgrade => {
                       const isBought = inventory.includes(upgrade.id);
                       const isEquipped = equipped[upgrade.type] === upgrade.id;
-
                       return (
-                        <div key={upgrade.id} className="p-3 bg-black/5 rounded-2xl border border-black/10 text-center flex flex-col justify-between">
-                          <div>
-                            <span className="text-3xl mb-1 block">{upgrade.icon}</span>
-                            <h4 className="font-bold text-xs">{localUpgrade(language, upgrade)}</h4>
-                            <span className="text-xs text-amber-600 font-extrabold">MVR {upgrade.price}</span>
-                          </div>
-
-                          {isBought ? (
-                            <button
-                              onClick={() => handleEquipItem(upgrade)}
-                              disabled={isEquipped}
-                              className={`w-full py-1.5 rounded-xl text-xs font-bold transition mt-2 ${
-                                isEquipped ? 'bg-emerald-500 text-white' : 'bg-amber-500/20 text-amber-900'
-                              }`}
-                            >
-                              {isEquipped ? `${tr('equipped')} ✓` : tr('equip')}
-                            </button>
-                          ) : (
-                            <button
-                              onClick={() => handleBuyUpgrade(upgrade)}
-                              className={`w-full py-1.5 rounded-xl text-xs font-bold text-white transition mt-2 ${currentUiTheme.btnPrimary}`}
-                            >
-                              {tr('buy')}
-                            </button>
-                          )}
+                        <div key={upgrade.id} className="upgrade">
+                          <span className="upgrade-icon" aria-hidden="true">{upgrade.icon}</span>
+                          <span className="upgrade-name">{localUpgrade(language, upgrade)}</span>
+                          <span className="upgrade-price">MVR {upgrade.price}</span>
+                          {isBought
+                            ? <button type="button" onClick={() => handleEquipItem(upgrade)} disabled={isEquipped} className={`upgrade-btn ${isEquipped ? 'is-on' : 'is-equip'}`}>{isEquipped ? `${tr('equipped')} ✓` : tr('equip')}</button>
+                            : <button type="button" onClick={() => handleBuyUpgrade(upgrade)} className={`upgrade-btn ${currentUiTheme.btnPrimary}`}>{tr('buy')}</button>}
                         </div>
                       );
                     })}
                   </div>
-                </div>
+                </section>
               )}
 
               {mode === 'dashboard' && (
-                <div className={`${currentUiTheme.cardBg} p-5 rounded-3xl border flex-1 max-w-4xl mx-auto w-full overflow-y-auto custom-scrollbar shadow-sm space-y-4`}>
-                  <div className="border-b pb-3">
-                    <h2 className="text-lg font-extrabold font-display">{tr('dashboardTitle')}</h2>
-                    <p className="text-xs opacity-75">{tr('dashboardLead')}</p>
+                <section className={`${currentUiTheme.cardBg} panel panel-wide border panel-dash`}>
+                  <div className="panel-head">
+                    <div><h2 className="font-display">{tr('dashboardTitle')}</h2><p>{tr('dashboardLead')}</p></div>
+                    <button type="button" onClick={handleResetProgress} className="reset-btn">{tr('resetProgress')}</button>
                   </div>
-
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                    <div className="p-3 bg-amber-500/10 border border-amber-500/20 rounded-2xl text-center">
-                      <div className="text-xl font-extrabold text-amber-600">{stats.completedOrders}</div>
-                      <div className="text-xs font-bold opacity-75">{tr('completed')}</div>
-                    </div>
-                    <div className="p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-2xl text-center">
-                      <div className="text-xl font-extrabold text-emerald-600">{stats.independentSuccess}</div>
-                      <div className="text-xs font-bold opacity-75">{tr('independent')}</div>
-                    </div>
-                    <div className="p-3 bg-cyan-500/10 border border-cyan-500/20 rounded-2xl text-center">
-                      <div className="text-xl font-extrabold text-cyan-600">{stats.hintsRequested}</div>
-                      <div className="text-xs font-bold opacity-75">{tr('hintsUsed')}</div>
-                    </div>
-                    <div className="p-3 bg-purple-500/10 border border-purple-500/20 rounded-2xl text-center">
-                      <div className="text-xl font-extrabold text-purple-600">{earnedBadges.length}</div>
-                      <div className="text-xs font-bold opacity-75">{tr('badges')}</div>
+                  <div className="stats">
+                    <div className="stat is-amber"><b>{stats.completedOrders}</b><span>{tr('completed')}</span></div>
+                    <div className="stat is-green"><b>{stats.independentSuccess}</b><span>{tr('independent')}</span></div>
+                    <div className="stat is-cyan"><b>{stats.hintsRequested}</b><span>{tr('hintsUsed')}</span></div>
+                    <div className="stat is-purple"><b>{Object.values(stats.badgeCounts).filter(n => n > 0).length || earnedBadges.length}</b><span>{tr('badges')}</span></div>
+                  </div>
+                  <div className="level-path">
+                    <h3>{tr('levelPath')}</h3>
+                    <div className="level-row" aria-label={tr('levelPath')}>
+                      {[1, 2, 3, 4, 5, 6].map(stage => <button key={stage} type="button" disabled={stage > level} onClick={() => { setLevel(stage); setBasket([]); setUserAnswer(''); setHintLevel(0); setStoryStep('order'); setMode('story'); }}
+                        className={`level-dot ${stage === level ? 'is-now' : stage < level ? 'is-done' : ''}`} aria-label={`${tr('level')} ${stage}`}>{stage}</button>)}
                     </div>
                   </div>
-                  <div className="rounded-2xl bg-black/5 p-3">
-                    <h3 className="font-extrabold text-sm mb-2">{tr('levelPath')}</h3>
-                    <div className="grid grid-cols-6 gap-1.5" aria-label={tr('levelPath')}>
-                      {[1, 2, 3, 4, 5, 6].map(stage => <button key={stage} type="button" disabled={stage > level} onClick={() => { setLevel(stage); setBasket([]); setUserAnswer(''); setHintLevel(0); setStoryStep('order'); setMode('story'); }} className={`min-h-11 rounded-xl font-bold ${stage === level ? 'bg-amber-500 text-white' : stage < level ? 'bg-emerald-200 text-emerald-950' : 'bg-slate-200 text-slate-500'}`} aria-label={`${tr('level')} ${stage}`}>{stage}</button>)}
-                    </div>
-                    <p className="text-xs mt-2 opacity-70">{tr('retryLevel')}</p>
+                  <div className="badge-area">
+                    <h3>{tr('badgeTitle')}</h3>
+                    {Object.values(stats.badgeCounts).filter(n => n > 0).length === 0 && earnedBadges.length === 0
+                      ? <p className="badge-none">{tr('noBadges')}</p>
+                      : <div className="badge-grid">
+                          {Object.entries(stats.badgeCounts).filter(([, n]) => n > 0).map(([id, n]) => {
+                            const tier = badgeTier(n);
+                            const name = earnedBadgeName(id) || id;
+                            return <div key={id} className={`badge-card tier-ring-${tier}`} title={`${name} · ${tr(tier)} · ×${n}`}>
+                              <Art kind="badge" id={id} extra={tier} emoji={name.split(' ').pop()} size={64} label={`${name} (${tr(tier)})`} />
+                              <span className="badge-name">{name.replace(/\s\S+$/u, '')}</span>
+                              <span className={`badge-tier tier-${tier}`}>×{n}</span>
+                            </div>;
+                          })}
+                          {earnedBadges.filter(name => !Object.keys(stats.badgeCounts).some(id => earnedBadgeName(id) === name)).map((badge, idx) => (
+                            <span key={idx} className={`${currentUiTheme.badgeBg} badge-legacy`}>{badge}</span>
+                          ))}
+                        </div>}
                   </div>
-
-                  <div>
-                    <h3 className="font-extrabold text-xs mb-2">{tr('badgeTitle')}</h3>
-                    {earnedBadges.length === 0 ? (
-                      <p className="text-xs opacity-50 italic">{tr('noBadges')}</p>
-                    ) : (
-                      <div className="badge-grid">
-                        {Object.entries(stats.badgeCounts).filter(([, n]) => n > 0).map(([id, n]) => {
-                          const tier = badgeTier(n);
-                          const name = earnedBadgeName(id) || id;
-                          return <div key={id} className="badge-card" title={`${name} · ${tr(tier)} · ×${n}`}>
-                            <Art kind="badge" id={id} extra={tier} emoji={name.split(' ').pop()} size={72} label={`${name} (${tr(tier)})`} />
-                            <span className="badge-name">{name.replace(/\s\S+$/u, '')}</span>
-                            <span className={`badge-tier tier-${tier}`}>{tr(tier)} · ×{n}</span>
-                          </div>;
-                        })}
-                        {earnedBadges.filter(name => !Object.keys(stats.badgeCounts).some(id => earnedBadgeName(id) === name)).map((badge, idx) => (
-                          <span key={idx} className={`${currentUiTheme.badgeBg} px-2.5 py-1 rounded-xl text-xs font-bold`}>{badge}</span>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                  <button type="button" onClick={handleResetProgress} className="rounded-xl border border-rose-300 text-rose-700 px-3 py-2 text-xs font-bold">{tr('resetProgress')}</button>
-                </div>
+                </section>
               )}
             </main>
-
-            {/* COMPACT FOOTER */}
-            <footer className="game-footer text-center py-1.5 text-[11px] opacity-60 w-full shrink-0">
-              {language === 'es' ? 'Math Market • Aventura de mercado • Matemáticas de las etapas 1 y 2' : language === 'dv' ? 'މެތް މާކެޓް • ފިހާރަ ދަތުރު • ދިވެހިރާއްޖޭގެ ޤައުމީ މަންހަޖު (ކީ ސްޓޭޖް 1 އާއި 2)' : 'Math Market • Shopkeeping Adventure • Maldivian National Curriculum Framework (Key Stage 1 & 2)'}
-            </footer>
           </div>
         );
       }
+
+/** The full question, kept to two lines in the header; tap to read it all. */
+function QuestionPill({ text, label }) {
+  const [open, setOpen] = React.useState(false);
+  return <div className="question-pill-wrap">
+    <button type="button" className="game-question question-pill" onClick={() => setOpen(o => !o)} aria-expanded={open}>{label}: “{text}”</button>
+    {open && <div className="question-pop" role="dialog" aria-label={label} onClick={() => setOpen(false)}>
+      <p>“{text}”</p><span className="question-pop-close">✕</span>
+    </div>}
+  </div>;
+}
 export default MainApp;

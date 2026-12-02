@@ -57,7 +57,7 @@ async function run(label, opts) {
     await page.waitForTimeout(500);
   };
   const success = () => S(() => !!document.querySelector('[role="status"].bg-emerald-500'));
-  const answerBox = () => S(() => document.querySelector('.game-keypad .font-mono')?.textContent.trim());
+  const answerBox = () => S(() => document.querySelector('.keypad-display')?.textContent.trim());
   const check_ = async () => { await page.getByRole('button', { name: /Check answer/ }).click(); await page.waitForTimeout(400); };
 
   // 1. first load: home screen, in a fresh context (empty cache and storage)

@@ -37,6 +37,17 @@ Open <http://127.0.0.1:4180/>. For live editing, use `npm run dev` and open <htt
 
 Progress is stored in this browser's localStorage. Changing language keeps the active choices and progress.
 
+## Fits the screen
+
+The game never scrolls. The shell is exactly the window's height and every
+screen is laid out to fit it: the pictures (stall, scale, fruit, trays) take
+whatever height is left and shrink to it, the hands-on helper and the keypad
+sit side by side on wide screens and take turns behind a Hands-on / Keypad
+switch on narrow ones, messages float over the screen, and repeated coins in
+the drawer stack with a count. `npm run check:fit` walks 21 screens and game
+states at eight desktop, tablet and phone sizes and fails on any page scroll,
+scrolling panel, or control that is off-screen or cut off.
+
 ## Hands-on helpers
 
 Six of the 18 mission types get something to handle before typing an answer:

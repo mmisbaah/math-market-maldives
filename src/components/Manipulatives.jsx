@@ -43,9 +43,13 @@ export function CashDrawer({ price, paid, tr, onExact, onMiss }) {
     </div>
     <div className="drawer-tray" aria-live="polite">
       <div className="drawer-tray-head"><span className="manip-label">{tr('drawerChange')}</span><strong className="drawer-total">{fmt(total)} MVR</strong></div>
+      {/* identical pieces stack up with a count, so the tray never outgrows its box */}
       <div className="drawer-pieces">
-        {tray.map((id, i) => <button key={`${id}-${i}`} type="button" className="drawer-piece" onClick={() => setTray((t) => t.filter((_, k) => k !== i))}
-          aria-label={`${tr('remove')} ${id}`}><Money id={id} size="sm" /></button>)}
+        {DENOMINATIONS.filter((d) => tray.includes(d.id)).map((d) => {
+          const n = tray.filter((x) => x === d.id).length;
+          return <button key={d.id} type="button" className="drawer-piece" onClick={() => setTray((t) => { const i = t.lastIndexOf(d.id); return t.filter((_, k) => k !== i); })}
+            aria-label={`${tr('remove')} ${d.id}`}><Money id={d.id} size="sm" />{n > 1 && <span className="drawer-n">×{n}</span>}</button>;
+        })}
       </div>
     </div>
     <div className="manip-actions">
@@ -66,7 +70,7 @@ export function MarketScale({ kg: target, rate, item, tr, localName }) {
   }
   const angle = needleAngle(kg, meta.degPerKg, meta.maxKg);
   return <div className="manip market-scale">
-    <div className="scale-stage">
+    <div className="manip-stage"><div className="scale-stage">
       <img className="scale-body" src={scaleUrl('body', 768)} alt="" draggable="false" />
       <img className="scale-needle" src={scaleUrl('needle', 768)} alt="" draggable="false"
         style={{ transformOrigin: `${meta.pivot[0] * 100}% ${meta.pivot[1] * 100}%`, transform: `rotate(${angle}deg)` }} />
@@ -74,7 +78,7 @@ export function MarketScale({ kg: target, rate, item, tr, localName }) {
         {Array.from({ length: kg }).map((_, i) => <span key={i} className="scale-item" style={{ '--i': i }}><Art kind="product" id={item.id} emoji={item.icon} size={40} /></span>)}
       </div>
       <span className="scale-sticker">{fmt(rate)} MVR <small>{tr('perKg')}</small></span>
-    </div>
+    </div></div>
     <p className="manip-lead" aria-live="polite">{tr('reading')} <strong>{kg} kg</strong>{kg > 0 && <> · {kg} × {fmt(rate)} MVR</>}</p>
     <div className="manip-actions">
       <button type="button" className="manip-btn ghost" onClick={() => setKg((k) => Math.max(0, k - 1))} disabled={kg === 0}>{tr('removeKg')}</button>
@@ -99,7 +103,7 @@ export function SliceBoard({ num, den, total, tr, onUse }) {
   };
   return <div className="manip slice-board">
     <p className="manip-lead">{tr('slicesLead')}</p>
-    {has ? <div ref={ref} className="slice-stage" onClick={onBoard} role="group" aria-label={tr('slicesTitle')}>
+ {has ? <div className="manip-stage"><div ref={ref} className="slice-stage" onClick={onBoard} role="group" aria-label={tr('slicesTitle')}>
       <img className="slice-board-img" src={boardUrl()} alt="" draggable="false" />
       {Array.from({ length: den }).map((_, i) => {
         const m = sliceMid(i, den);
@@ -113,7 +117,7 @@ export function SliceBoard({ num, den, total, tr, onUse }) {
       })}
       {/* keyboard and screen-reader access to each slice */}
       <div className="sr-only">{Array.from({ length: den }).map((_, i) => <button key={i} type="button" onClick={(e) => { e.stopPropagation(); toggle(i); }} aria-pressed={chosen.includes(i)}>{i + 1}/{den}</button>)}</div>
-    </div> : <div className="slice-fallback">{Array.from({ length: den }).map((_, i) => <button key={i} type="button" className={chosen.includes(i) ? 'is-chosen' : ''} onClick={() => toggle(i)}>{i + 1}</button>)}</div>}
+    </div></div> : <div className="slice-fallback">{Array.from({ length: den }).map((_, i) => <button key={i} type="button" className={chosen.includes(i) ? 'is-chosen' : ''} onClick={() => toggle(i)}>{i + 1}</button>)}</div>}
     <p className="manip-lead" aria-live="polite"><strong>{chosen.length} / {den}</strong> {tr('slicesChosen')}{shared && <> · {each} {tr('eachSlice')}</>}</p>
     <div className="manip-actions">
       <button type="button" className="manip-btn ghost" onClick={() => setShared(true)} disabled={shared}>{fill(tr('shareUnits'), { n: total })}</button>
@@ -133,13 +137,13 @@ export function ShareTrays({ mode, groups, per, total, item, tr, onUse }) {
   return <div className="manip share-trays">
     <p className="manip-lead">{tr(mode === 'share' ? 'shareLead' : 'fillLead')}</p>
     {mode === 'share' && <p className="tray-pile" aria-live="polite"><Art kind="product" id={item.id} emoji={item.icon} size={36} /> <strong>{pile}</strong> {tr('pileLeft')}</p>}
-    <div className="tray-grid" style={{ '--cols': Math.min(shown, shown > 4 ? Math.ceil(shown / 2) : shown) }}>
+    <div className="manip-stage"><div className="tray-grid" style={{ '--cols': Math.min(shown, shown > 4 ? Math.ceil(shown / 2) : shown), '--rows': shown > 4 ? 2 : 1 }}>
       {trays.map((c, i) => <button key={i} type="button" className="tray" disabled={mode === 'share'} onClick={() => setTrays((t) => addToTray(t, i))}
         style={ART.tray ? { backgroundImage: `url("${trayUrl(256)}")` } : undefined} aria-label={`${i + 1}: ${c}`}>
-        <span className="tray-items">{Array.from({ length: Math.min(c, 12) }).map((_, k) => <span key={k} className="tray-item" style={{ '--k': k, '--n': Math.min(c, 12) }}><Art kind="product" id={item.id} emoji={item.icon} size={32} /></span>)}</span>
+        <span className="tray-items">{Array.from({ length: Math.min(c, 8) }).map((_, k) => <span key={k} className="tray-item" style={{ '--k': k, '--n': Math.min(c, 8) }}><Art kind="product" id={item.id} emoji={item.icon} size={32} /></span>)}</span>
         <span className="tray-count">{c}</span>
       </button>)}
-    </div>
+    </div></div>
     <p className="manip-lead" aria-live="polite">{mode === 'share'
       ? (share !== null ? <><strong>{share}</strong> {tr('inEach')}</> : <>{tr('inEach')}: {trays.join(' · ')}</>)
       : <>{tr('totalCount')}: <strong>{sum}</strong></>}</p>

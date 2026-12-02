@@ -28,7 +28,7 @@ const words = {
     scaleTitle: 'Market scale', addKg: 'Add 1 kg', removeKg: 'Take off 1 kg', reading: 'The scale reads', perKg: 'per kg',
     slicesTitle: 'Fruit slices', slicesLead: 'Tap the slices the recipe needs.', slicesChosen: 'slices chosen', shareUnits: 'Share the {n} units onto the slices', eachSlice: 'on each slice',
     traysTitle: 'Sharing trays', fillLead: 'Tap a tray to add one, or fill them all at once.', addEach: 'Add one to every tray', shareLead: 'Share the pile out, one round at a time.', dealRound: 'Share one round', pileLeft: 'left in the pile', inEach: 'in each tray', totalCount: 'Total',
-    useAnswer: 'Use this answer', startAgain: 'Start again', helper: 'Try it with your hands', bronze: 'Bronze', silver: 'Silver', gold: 'Gold'
+    handsOn: 'Hands-on', keypadTab: 'Keypad', useAnswer: 'Use this answer', startAgain: 'Start again', helper: 'Try it with your hands', bronze: 'Bronze', silver: 'Silver', gold: 'Gold'
   },
   es: {
     home: 'Inicio y opciones', serve: 'Atender clientes', picnic: 'Reto de picnic', decorate: 'Decorar puesto', progress: 'Progreso NCF',
@@ -57,7 +57,7 @@ const words = {
     scaleTitle: 'Báscula del mercado', addKg: 'Añadir 1 kg', removeKg: 'Quitar 1 kg', reading: 'La báscula marca', perKg: 'por kg',
     slicesTitle: 'Trozos de fruta', slicesLead: 'Toca los trozos que pide la receta.', slicesChosen: 'trozos elegidos', shareUnits: 'Reparte las {n} unidades en los trozos', eachSlice: 'en cada trozo',
     traysTitle: 'Bandejas para repartir', fillLead: 'Toca una bandeja para añadir uno, o llénalas todas a la vez.', addEach: 'Añadir uno a cada bandeja', shareLead: 'Reparte el montón, una vuelta cada vez.', dealRound: 'Repartir una vuelta', pileLeft: 'quedan en el montón', inEach: 'en cada bandeja', totalCount: 'Total',
-    useAnswer: 'Usar esta respuesta', startAgain: 'Empezar de nuevo', helper: 'Pruébalo con las manos', bronze: 'Bronce', silver: 'Plata', gold: 'Oro'
+    handsOn: 'Con las manos', keypadTab: 'Teclado', useAnswer: 'Usar esta respuesta', startAgain: 'Empezar de nuevo', helper: 'Pruébalo con las manos', bronze: 'Bronce', silver: 'Plata', gold: 'Oro'
   },
   /* NEEDS NATIVE DHIVEHI REVIEW: every string in this block is a draft. */
   dv: {
@@ -87,7 +87,7 @@ const words = {
     scaleTitle: 'ބާޒާރުގެ މިނުން', addKg: '1 ކިލޯ އިތުރުކުރޭ', removeKg: '1 ކިލޯ ނަގާ', reading: 'މިނުމުން ދައްކަނީ', perKg: 'ކިލޯއަކަށް',
     slicesTitle: 'މޭވާ ފަތި', slicesLead: 'ރެސިޕީއަށް ބޭނުންވާ ފަތިތަކަށް ފިތާ.', slicesChosen: 'ފަތި ހޮވިއްޖެ', shareUnits: '{n} އެއްޗެހި ފަތިތަކަށް ބަހާލާ', eachSlice: 'ކޮންމެ ފަތިއެއްގައި',
     traysTitle: 'ބަހާލާ ތަށިތައް', fillLead: 'އެއްޗެއް އިތުރުކުރަން ތަށިއަކަށް ފިތާ، ނުވަތަ ހުރިހާ ތަށިއެއް އެއްފަހަރާ ފުރާ.', addEach: 'ކޮންމެ ތަށިއަކަށް އެއްޗެއް', shareLead: 'ގޮނޑި ބަހާލާ، އެއް ބުރަކަށްފަހު އަނެއް ބުރެއް.', dealRound: 'އެއް ބުރު ބަހާލާ', pileLeft: 'ގޮނޑީގައި ބާކީ', inEach: 'ކޮންމެ ތަށިއެއްގައި', totalCount: 'ޖުމްލަ',
-    useAnswer: 'މި ޖަވާބު ބޭނުންކުރޭ', startAgain: 'އަލުން ފަށާ', helper: 'އަތުން ތަޖުރިބާކޮށްލާ', bronze: 'ލޯ', silver: 'ރިހި', gold: 'ރަން'
+    handsOn: 'އަތުން', keypadTab: 'ކީޕެޑް', useAnswer: 'މި ޖަވާބު ބޭނުންކުރޭ', startAgain: 'އަލުން ފަށާ', helper: 'އަތުން ތަޖުރިބާކޮށްލާ', bronze: 'ލޯ', silver: 'ރިހި', gold: 'ރަން'
   }
 };
 
